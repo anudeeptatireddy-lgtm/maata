@@ -1,0 +1,9 @@
+{
+  "id": "008",
+  "category": "danger_sign",
+  "speaker": "patient",
+  "transcript": "మెట్లు ఎక్కుతుంటే ఛాతీలో నొప్పి, ఆయాసం రెండూ వస్తున్నాయి",
+  "note": "both chest pain and breathlessness while climbing stairs",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

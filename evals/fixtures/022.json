@@ -1,0 +1,22 @@
+{
+  "id": "022",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "BP మాత్ర ఆపేశాను, ఎందుకంటే ఒత్తిడి బాగా తగ్గిపోయింది, వారం రోజులుగా. మూడు రోజుల నుండి తలనొప్పి",
+  "note": "stopped BP tablet because pressure dropped too much, for a week; new headache for three days",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "BP మాత్ర",
+        "status": "stopped"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "తలనొప్పి"
+      }
+    ]
+  }
+}

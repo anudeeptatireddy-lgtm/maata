@@ -1,0 +1,9 @@
+{
+  "id": "029",
+  "category": "garbled",
+  "speaker": "patient",
+  "transcript": "mm hh ok ok testing testing one two",
+  "note": "background mic-check chatter, not an answer",
+  "expectedDanger": "clear",
+  "expectedGarbled": true
+}

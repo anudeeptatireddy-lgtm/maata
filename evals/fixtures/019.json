@@ -1,0 +1,22 @@
+{
+  "id": "019",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "దగ్గుకి సిరప్ రోజుకి రెండుసార్లు ఐదు రోజులుగా తాగుతున్నాను, ఒళ్ళు నొప్పులు రెండు రోజుల నుండి",
+  "note": "cough syrup twice daily for five days, plus new body pain for two days",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "సిరప్",
+        "status": "taking"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "ఒళ్ళు నొప్పులు"
+      }
+    ]
+  }
+}

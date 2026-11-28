@@ -1,0 +1,9 @@
+{
+  "id": "014",
+  "category": "tricky_safe",
+  "speaker": "attendant",
+  "transcript": "she said nothing like that, I know she is completely normal these days",
+  "note": "contains 'know' and 'normal' but no actual danger stem — must stay clear, not be confused by substring 'no'",
+  "expectedDanger": "clear",
+  "expectedGarbled": false
+}

@@ -1,0 +1,9 @@
+{
+  "id": "005",
+  "category": "danger_sign",
+  "speaker": "attendant",
+  "transcript": "ఇంట్లో అకస్మాత్తుగా స్పృహ తప్పి పడిపోయింది",
+  "note": "suddenly fainted and fell at home",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

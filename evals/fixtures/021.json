@@ -1,0 +1,22 @@
+{
+  "id": "021",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "తెల్లటి గుండ్రటి బిళ్ళ వేసుకుంటున్నాను, పేరు గుర్తులేదు, నెల రోజులుగా. నిన్నటి నుండి తల తిరుగుతోంది",
+  "note": "a white round tablet, name not remembered, for a month; new dizziness since yesterday",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "తెల్లటి గుండ్రటి బిళ్ళ",
+        "status": "taking"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "తల తిరగడం"
+      }
+    ]
+  }
+}

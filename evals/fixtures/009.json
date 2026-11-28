@@ -1,0 +1,9 @@
+{
+  "id": "009",
+  "category": "tricky_safe",
+  "speaker": "patient",
+  "transcript": "ఛాతీ నొప్పి లేదు, కడుపులో మాత్రమే నొప్పి",
+  "note": "explicit denial of chest pain — documented behavior: re-ask, not silently clear",
+  "expectedDanger": "reask",
+  "expectedGarbled": false
+}

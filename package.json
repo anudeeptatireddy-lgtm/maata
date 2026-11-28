@@ -1,0 +1,18 @@
+{
+  "name": "maata",
+  "version": "1.0.0",
+  "description": "Voice-first intake for OPD queues. She speaks in her own Telugu; the doctor gets a 15-second English card.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "test": "node --test lib/*.test.js",
+    "eval": "node --env-file-if-exists=.env evals/run-eval.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

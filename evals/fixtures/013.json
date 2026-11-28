@@ -1,0 +1,9 @@
+{
+  "id": "013",
+  "category": "tricky_safe",
+  "speaker": "patient",
+  "transcript": "తెలియదు, ఏమీ అనిపించడం లేదు",
+  "note": "don't-know / nothing — no stem at all, genuinely clear",
+  "expectedDanger": "clear",
+  "expectedGarbled": false
+}

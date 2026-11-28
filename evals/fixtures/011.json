@@ -1,0 +1,9 @@
+{
+  "id": "011",
+  "category": "tricky_safe",
+  "speaker": "attendant",
+  "transcript": "I know she gets tired sometimes but no chest pain today",
+  "note": "the word 'know' must not be read as the negation 'no'; the real 'no' token is what drives the re-ask",
+  "expectedDanger": "reask",
+  "expectedGarbled": false
+}

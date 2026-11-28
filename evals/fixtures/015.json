@@ -1,0 +1,9 @@
+{
+  "id": "015",
+  "category": "tricky_safe",
+  "speaker": "attendant",
+  "transcript": "blood came from his nose yesterday but it stopped, he is normal now",
+  "note": "contains 'nose' and 'normal', the exact Round-1 bug words — no real stem present, must stay clear",
+  "expectedDanger": "clear",
+  "expectedGarbled": false
+}

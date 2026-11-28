@@ -1,0 +1,78 @@
+{
+  "name": "voice_intake_extraction",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "transcript": {
+        "type": "string",
+        "description": "Verbatim transcript of what was said, speaker-tagged if more than one person spoke, in the original script."
+      },
+      "answered_by": {
+        "type": "string",
+        "enum": ["patient", "attendant", "both"]
+      },
+      "language": {
+        "type": "string",
+        "enum": ["te", "mr", "hi", "en"]
+      },
+      "garbled": {
+        "type": "boolean",
+        "description": "True if the audio was meaningless, silent, or unintelligible."
+      },
+      "medicines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "her_words": { "type": "string", "description": "What she called it, in her own script. Never a drug name she did not say herself." },
+            "gloss_en": { "type": "string", "description": "Literal English gloss of her_words. If no drug name was given, append (not named) — never infer the molecule." },
+            "status": { "type": "string", "enum": ["taking", "ran_out", "stopped", "taking_differently", "unclear"] },
+            "since_her": { "type": "string" },
+            "since_en": { "type": "string" },
+            "reason_her": { "type": "string" },
+            "reason_en": { "type": "string" }
+          },
+          "required": ["her_words", "gloss_en", "status", "since_her", "since_en", "reason_her", "reason_en"],
+          "additionalProperties": false
+        }
+      },
+      "symptoms": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "her_words": { "type": "string" },
+            "gloss_en": { "type": "string" },
+            "duration_her": { "type": "string" },
+            "duration_en": { "type": "string" }
+          },
+          "required": ["her_words", "gloss_en", "duration_her", "duration_en"],
+          "additionalProperties": false
+        }
+      },
+      "skipped": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Items or questions she declined to answer ('I don't know' / won't say). Never re-asked."
+      },
+      "unclear": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Contradictions between patient and attendant, or within her own answer. Never resolved by the model."
+      },
+      "next_question": {
+        "type": ["object", "null"],
+        "properties": {
+          "type": { "type": "string", "enum": ["status", "since", "open"] },
+          "item": { "type": "string" },
+          "text": { "type": "string" }
+        },
+        "required": ["type", "item", "text"],
+        "additionalProperties": false,
+        "description": "Null once status and duration are known for everything she has raised, or once four questions have been asked."
+      }
+    },
+    "required": ["transcript", "answered_by", "language", "garbled", "medicines", "symptoms", "skipped", "unclear", "next_question"],
+    "additionalProperties": false
+  }
+}

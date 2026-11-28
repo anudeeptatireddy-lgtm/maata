@@ -1,0 +1,22 @@
+{
+  "id": "020",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "ఇన్సులిన్ ఇంజక్షన్ రోజుకి రెండుసార్లు క్రమం తప్పకుండా వేసుకుంటున్నాను, కానీ నాలుగు రోజుల నుండి కాళ్ళు వాస్తున్నాయి",
+  "note": "regular insulin injection twice daily, new leg swelling for four days",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "ఇన్సులిన్ ఇంజక్షన్",
+        "status": "taking"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "కాళ్ళు వాపు"
+      }
+    ]
+  }
+}

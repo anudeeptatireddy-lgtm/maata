@@ -1,0 +1,9 @@
+{
+  "id": "006",
+  "category": "danger_sign",
+  "speaker": "patient",
+  "transcript": "chest pain since morning, very severe, radiating to the left arm",
+  "note": "code-switched to English for the danger phrase itself",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

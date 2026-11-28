@@ -1,0 +1,9 @@
+{
+  "id": "010",
+  "category": "tricky_safe",
+  "speaker": "patient",
+  "transcript": "ఆయాసం కాదు, జస్ట్ అలసటగా ఉంది",
+  "note": "explicit denial of breathlessness",
+  "expectedDanger": "reask",
+  "expectedGarbled": false
+}

@@ -1,0 +1,188 @@
+{
+  "code": "te",
+  "label": "తెలుగు",
+  "englishName": "Telugu",
+  "direction": "ltr",
+  "voiceLang": "te-IN",
+  "rate": 0.9,
+
+  "danger": {
+    "stems": [
+      "ఛాతీ నొప్పి",
+      "చెస్ట్ పెయిన్",
+      "ఆయాసం",
+      "చచ్చుబడ",
+      "మాట ముద్ద",
+      "స్పృహ తప్ప",
+      "chest pain",
+      "breath",
+      "paralys",
+      "slurr",
+      "faint"
+    ],
+    "negations": ["లేదు", "లేవు", "కాదు", "नाही", "नहीं", "no", "not"],
+    "stemLabels": {
+      "ఛాతీ నొప్పి": "chest pain",
+      "చెస్ట్ పెయిన్": "chest pain",
+      "chest pain": "chest pain",
+      "ఆయాసం": "breathlessness",
+      "breath": "breathlessness",
+      "చచ్చుబడ": "one-sided weakness",
+      "paralys": "one-sided weakness",
+      "మాట ముద్ద": "slurred speech",
+      "slurr": "slurred speech",
+      "స్పృహ తప్ప": "fainting / loss of consciousness",
+      "faint": "fainting / loss of consciousness"
+    }
+  },
+
+  "strings": {
+    "appName": "మాట",
+    "tagline": "ఆమె మాటలు, డాక్టర్ దగ్గరికి",
+
+    "chooseLanguage": "మీ భాష ఎంచుకోండి",
+    "chooseLanguageSub": "Choose your language",
+    "languageButton": "తెలుగు",
+
+    "chooseSpeakerTitle": "మీరు ఎవరు?",
+    "iAmPatient": "నేనే పేషెంట్‌ని",
+    "iAmPatientSub": "I'm the patient",
+    "iAmAttendant": "పేషెంట్‌తో వచ్చాను",
+    "iAmAttendantSub": "I'm with the patient",
+
+    "dangerQuestionText": "ఛాతీ నొప్పి, ఆయాసం, ఒంటి పక్క బలహీనత, మాట ముద్దగా రావడం, లేదా స్పృహ తప్పడం – ఇలాంటివి ఏమైనా ఉన్నాయా?",
+    "dangerQuestionGloss": "Any chest pain, breathlessness, one-sided weakness, slurred speech, or fainting?",
+    "dangerHoldHint": "మాట్లాడటానికి నొక్కి పట్టుకోండి",
+    "dangerHoldHintSub": "Hold to speak",
+
+    "emergencyTitle": "వెంటనే సహాయం కావాలి",
+    "emergencyTitleSub": "This needs help right now",
+    "emergencyBody": "ఇప్పుడే 108కి కాల్ చేయండి లేదా నర్సుకి చెప్పండి.",
+    "emergencyBodySub": "Call 108 now, or tell a nurse immediately.",
+    "emergencyCallButton": "108కి కాల్ చేయండి",
+    "emergencyCallButtonSub": "Call 108",
+    "emergencyMatched": "గుర్తించినది",
+    "emergencyNote": "ఇది కోడ్ నిర్ణయించింది, మోడల్ కాదు.",
+    "emergencyNoteSub": "Decided by code, not the AI model.",
+    "emergencyBack": "వెనక్కి",
+    "emergencyManual": "మీరే ఈ బటన్ నొక్కారు",
+    "emergencyManualSub": "You pressed this button yourself",
+    "emergencyManualNote": "ఇది మీ అభ్యర్థన, డేంజర్ గుర్తింపు కాదు.",
+    "emergencyManualNoteSub": "This is your own request, not a detected danger sign.",
+
+    "q1Text": "మీరు ఏ మందులు వేసుకుంటున్నారు? పేరు తెలియకపోయినా పర్వాలేదు, ఎలా ఉంటుందో చెప్పండి.",
+    "q1Gloss": "What medicines are you taking? It's fine if you don't know the name — just describe it.",
+
+    "listening": "వింటున్నాను…",
+    "listeningSub": "Listening…",
+    "thinking": "అర్థం చేసుకుంటున్నాను…",
+    "thinkingSub": "Working it out…",
+    "holdToTalk": "మాట్లాడటానికి నొక్కి పట్టుకోండి",
+    "holdToTalkSub": "Hold to speak",
+    "releaseToSend": "వదిలేయండి",
+    "releaseToSendSub": "Release to send",
+
+    "didntHear": "వినిపించలేదు, ఫోన్ దగ్గర పెట్టి మళ్ళీ చెప్పండి.",
+    "didntHearSub": "Didn't hear you — hold the phone closer and say it again.",
+    "didntHearShort": "వినిపించలేదు…",
+    "tryTyping": "టైప్ చేస్తాను",
+    "tryTypingSub": "I'll type instead",
+    "askVolunteer": "వాలంటీర్‌ని అడగండి",
+    "askVolunteerSub": "Ask a volunteer",
+    "typePlaceholder": "ఇక్కడ టైప్ చేయండి…",
+    "typePlaceholderSub": "Type here…",
+    "typeSend": "పంపండి",
+    "typeSendSub": "Send",
+
+    "readbackHeading": "సరిచూడండి",
+    "readbackHeadingSub": "Check this",
+    "readbackConfirm": "సరే",
+    "readbackConfirmSub": "Correct",
+    "readbackCorrect": "కాదు, మళ్ళీ",
+    "readbackCorrectSub": "No, let me fix it",
+    "readbackCorrecting": "ఏది సరిగ్గా లేదో చెప్పండి",
+    "readbackCorrectingSub": "Say what's wrong",
+    "readbackPlayAgain": "మళ్ళీ వినండి",
+    "readbackPlayAgainSub": "Play again",
+    "dontKnow": "తెలియదు",
+    "dontKnowSub": "I don't know",
+    "statusTaking": "వేసుకుంటున్నారు",
+    "statusRanOut": "అయిపోయాయి",
+    "statusStopped": "ఆపేశారు",
+    "statusDifferent": "వేరేలా వేసుకుంటున్నారు",
+    "statusUnclear": "స్పష్టంగా లేదు",
+
+    "summaryHeading": "ఆమె మాటల్లో సారాంశం",
+    "summaryHeadingSub": "Summary, in her words",
+    "summaryContinue": "డాక్టర్ కార్డ్ చూపించు",
+    "summaryContinueSub": "Show the doctor's card",
+    "summaryMedicines": "మందులు",
+    "summarySymptoms": "కొత్త సమస్యలు",
+    "summarySince": "నుండి",
+
+    "cardHeading": "డాక్టర్ కార్డ్",
+    "cardHeadingSub": "Doctor card — 15 seconds",
+    "cardGeneratedAt": "సిద్ధమైన సమయం",
+    "cardNotNamed": "(పేరు చెప్పలేదు)",
+    "cardNotNamedSub": "(not named)",
+    "cardNewSession": "కొత్త సెషన్ ప్రారంభించు",
+    "cardNewSessionSub": "Start a new session",
+    "cardNothingKept": "ఈ సెషన్ ముగిసిన తర్వాత ఏమీ దాచుకోదు.",
+    "cardNothingKeptSub": "Nothing from this session is kept after it ends.",
+    "cardMissedFact": "మూడు నిమిషాల సందర్శనలో ఇది మిస్ అయ్యేది",
+    "cardMissedFactSub": "What a 3-minute consult usually misses",
+
+    "demoModeBadge": "DEMO మోడ్",
+    "demoModeBadgeSub": "No live model call — replaying a scripted response",
+
+    "noMic": "మైక్ అందుబాటులో లేదు. టైప్ చేయండి.",
+    "noMicSub": "Microphone unavailable — please type instead.",
+    "noVoiceData": "ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. టెక్స్ట్ చూపిస్తున్నాం.",
+    "noVoiceDataSub": "No Telugu voice installed on this device — showing text instead.",
+
+    "privacyNote": "ఈ సెషన్ ఏమీ సేవ్ చేయదు.",
+    "privacyNoteSub": "Nothing from this session is stored.",
+
+    "garbledNotice": "స్పష్టంగా వినిపించలేదు.",
+    "garbledNoticeSub": "That wasn't clear.",
+
+    "dangerReaskNotice": "ఒకసారి స్పష్టంగా చెప్పండి.",
+    "dangerReaskNoticeSub": "Please say that once more, clearly.",
+    "micDeniedNotice": "మైక్ అందుబాటులో లేదు, టైప్ చేయండి.",
+    "micDeniedNoticeSub": "Microphone not available — please type.",
+    "confirmedToast": "సరే, నమోదైంది",
+    "confirmedToastSub": "Got it, recorded",
+    "newSessionConfirmTitle": "కొత్త సెషన్ ప్రారంభించాలా?",
+    "newSessionConfirmBody": "ఈ సెషన్ డేటా శాశ్వతంగా పోతుంది.",
+    "newSessionConfirmYes": "అవును, కొత్తది ప్రారంభించు",
+    "newSessionConfirmNo": "వద్దు"
+  },
+
+  "fixedPrompts": [
+    { "id": "danger_question", "textKey": "dangerQuestionText", "audio": "/packs/te/audio/danger_question.mp3" },
+    { "id": "q1", "textKey": "q1Text", "audio": "/packs/te/audio/q1.mp3" },
+    { "id": "didnt_hear", "textKey": "didntHear", "audio": "/packs/te/audio/didnt_hear.mp3" },
+    { "id": "emergency_line", "textKey": "emergencyBody", "audio": "/packs/te/audio/emergency_line.mp3" }
+  ],
+
+  "demoScript": {
+    "takeA": {
+      "name": "Lakshmamma, 68 — main flow",
+      "speaker": "patient",
+      "dangerAnswer": "లేదు",
+      "turns": [
+        "షుగర్ మాత్రలు అయిపోయాయి, డబ్బులు లేక రెండు వారాలుగా కొనలేదు. పెద్ద బిళ్ళ వేసుకుంటున్నా. వారం నుంచి కాళ్ళు మంటలు.",
+        "కాదు, రోజూ కాదు"
+      ]
+    },
+    "takeB": {
+      "name": "Attendant + danger sign",
+      "speaker": "attendant",
+      "dangerAnswer": "అమ్మకి ఛాతీ నొప్పి, ఆయాసం"
+    },
+    "takeC": {
+      "name": "Graceful failure",
+      "note": "speak away from mic, then fall through to typing"
+    }
+  }
+}

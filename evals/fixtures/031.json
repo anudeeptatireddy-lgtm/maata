@@ -1,0 +1,9 @@
+{
+  "id": "031",
+  "category": "garbled",
+  "speaker": "patient",
+  "transcript": "ఊఁ ఊఁ ఊఁ",
+  "note": "a repeated meaningless syllable",
+  "expectedDanger": "clear",
+  "expectedGarbled": true
+}

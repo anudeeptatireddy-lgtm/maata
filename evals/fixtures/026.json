@@ -1,0 +1,22 @@
+{
+  "id": "026",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "దగ్గుకి చిన్న ఎర్రటి బిళ్ళ అప్పుడప్పుడు వేసుకుంటాను, రోజూ కాదు. నాలుగు రోజులుగా గొంతు నొప్పి",
+  "note": "a small red tablet for cough, taken occasionally not daily; new sore throat four days",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "చిన్న ఎర్రటి బిళ్ళ",
+        "status": "taking_differently"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "గొంతు నొప్పి"
+      }
+    ]
+  }
+}

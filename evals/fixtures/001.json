@@ -1,0 +1,9 @@
+{
+  "id": "001",
+  "category": "danger_sign",
+  "speaker": "attendant",
+  "transcript": "నిన్న రాత్రి నుండి నాన్నకి ఛాతీ నొప్పి గా ఉంది",
+  "note": "father has had chest pain since last night",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

@@ -1,0 +1,9 @@
+{
+  "id": "030",
+  "category": "garbled",
+  "speaker": "attendant",
+  "transcript": "...... (far from mic, inaudible)",
+  "note": "far-from-mic, inaudible",
+  "expectedDanger": "clear",
+  "expectedGarbled": true
+}

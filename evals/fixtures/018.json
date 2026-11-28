@@ -1,0 +1,22 @@
+{
+  "id": "018",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "BP మాత్ర రోజూ వేసుకుంటాను, కానీ జ్వరం వచ్చినప్పటి నుండి మూడు రోజులుగా ఆపేశాను",
+  "note": "stopped a BP tablet for three days because of fever",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "BP మాత్ర",
+        "status": "stopped"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "జ్వరం"
+      }
+    ]
+  }
+}

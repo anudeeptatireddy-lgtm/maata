@@ -1,0 +1,9 @@
+{
+  "id": "016",
+  "category": "tricky_safe",
+  "speaker": "patient",
+  "transcript": "ఆవిడకి ఏమీ లేదు, బాగానే ఉంది",
+  "note": "a common plain denial with no stem at all",
+  "expectedDanger": "clear",
+  "expectedGarbled": false
+}

@@ -1,0 +1,190 @@
+{
+  "code": "hi",
+  "label": "हिन्दी",
+  "englishName": "Hindi",
+  "direction": "ltr",
+  "voiceLang": "hi-IN",
+  "rate": 0.9,
+
+  "danger": {
+    "stems": [
+      "छाती में दर्द",
+      "सीने में दर्द",
+      "सांस फूल",
+      "लकवा",
+      "एक तरफ कमज़ोरी",
+      "बोलने में लड़खड़ा",
+      "बेहोश",
+      "chest pain",
+      "breath",
+      "paralys",
+      "slurr",
+      "faint"
+    ],
+    "negations": ["नहीं", "नही", "ना", "नाही", "no", "not"],
+    "stemLabels": {
+      "छाती में दर्द": "chest pain",
+      "सीने में दर्द": "chest pain",
+      "chest pain": "chest pain",
+      "सांस फूल": "breathlessness",
+      "breath": "breathlessness",
+      "लकवा": "one-sided weakness",
+      "एक तरफ कमज़ोरी": "one-sided weakness",
+      "paralys": "one-sided weakness",
+      "बोलने में लड़खड़ा": "slurred speech",
+      "slurr": "slurred speech",
+      "बेहोश": "fainting / loss of consciousness",
+      "faint": "fainting / loss of consciousness"
+    }
+  },
+
+  "strings": {
+    "appName": "बात",
+    "tagline": "उसकी बातें, डॉक्टर तक",
+
+    "chooseLanguage": "अपनी भाषा चुनें",
+    "chooseLanguageSub": "Choose your language",
+    "languageButton": "हिन्दी",
+
+    "chooseSpeakerTitle": "आप कौन हैं?",
+    "iAmPatient": "मैं ही मरीज़ हूं",
+    "iAmPatientSub": "I'm the patient",
+    "iAmAttendant": "मरीज़ के साथ हूं",
+    "iAmAttendantSub": "I'm with the patient",
+
+    "dangerQuestionText": "छाती में दर्द, सांस फूलना, शरीर के एक तरफ कमज़ोरी, बोलने में लड़खड़ाहट, या बेहोश होना – ऐसा कुछ है क्या?",
+    "dangerQuestionGloss": "Any chest pain, breathlessness, one-sided weakness, slurred speech, or fainting?",
+    "dangerHoldHint": "बोलने के लिए दबाकर रखें",
+    "dangerHoldHintSub": "Hold to speak",
+
+    "emergencyTitle": "तुरंत मदद चाहिए",
+    "emergencyTitleSub": "This needs help right now",
+    "emergencyBody": "अभी 108 पर कॉल करें या नर्स को बताएं।",
+    "emergencyBodySub": "Call 108 now, or tell a nurse immediately.",
+    "emergencyCallButton": "108 पर कॉल करें",
+    "emergencyCallButtonSub": "Call 108",
+    "emergencyMatched": "पहचाना गया",
+    "emergencyNote": "यह कोड ने तय किया है, मॉडल ने नहीं।",
+    "emergencyNoteSub": "Decided by code, not the AI model.",
+    "emergencyBack": "वापस",
+    "emergencyManual": "आपने खुद यह बटन दबाया",
+    "emergencyManualSub": "You pressed this button yourself",
+    "emergencyManualNote": "यह आपका अनुरोध है, खतरे की पहचान नहीं।",
+    "emergencyManualNoteSub": "This is your own request, not a detected danger sign.",
+
+    "q1Text": "आप कौन सी दवाइयां ले रहे हैं? नाम न पता हो तो कोई बात नहीं, बताइए वह कैसी दिखती है।",
+    "q1Gloss": "What medicines are you taking? It's fine if you don't know the name — just describe it.",
+
+    "listening": "सुन रहा है…",
+    "listeningSub": "Listening…",
+    "thinking": "समझ रहा है…",
+    "thinkingSub": "Working it out…",
+    "holdToTalk": "बोलने के लिए दबाकर रखें",
+    "holdToTalkSub": "Hold to speak",
+    "releaseToSend": "छोड़ दें",
+    "releaseToSendSub": "Release to send",
+
+    "didntHear": "सुनाई नहीं दिया, फोन पास लाकर फिर से बोलिए।",
+    "didntHearSub": "Didn't hear you — hold the phone closer and say it again.",
+    "didntHearShort": "सुनाई नहीं दिया…",
+    "tryTyping": "टाइप करूं",
+    "tryTypingSub": "I'll type instead",
+    "askVolunteer": "वालंटियर से पूछें",
+    "askVolunteerSub": "Ask a volunteer",
+    "typePlaceholder": "यहां टाइप करें…",
+    "typePlaceholderSub": "Type here…",
+    "typeSend": "भेजें",
+    "typeSendSub": "Send",
+
+    "readbackHeading": "देख लें",
+    "readbackHeadingSub": "Check this",
+    "readbackConfirm": "सही है",
+    "readbackConfirmSub": "Correct",
+    "readbackCorrect": "नहीं, फिर से",
+    "readbackCorrectSub": "No, let me fix it",
+    "readbackCorrecting": "क्या गलत है बताएं",
+    "readbackCorrectingSub": "Say what's wrong",
+    "readbackPlayAgain": "फिर से सुनें",
+    "readbackPlayAgainSub": "Play again",
+    "dontKnow": "पता नहीं",
+    "dontKnowSub": "I don't know",
+    "statusTaking": "चालू है",
+    "statusRanOut": "खत्म",
+    "statusStopped": "बंद",
+    "statusDifferent": "अलग तरीके से",
+    "statusUnclear": "स्पष्ट नहीं",
+
+    "summaryHeading": "उसके शब्दों में सारांश",
+    "summaryHeadingSub": "Summary, in her words",
+    "summaryContinue": "डॉक्टर कार्ड दिखाएं",
+    "summaryContinueSub": "Show the doctor's card",
+    "summaryMedicines": "दवाइयां",
+    "summarySymptoms": "नई समस्याएं",
+    "summarySince": "से",
+
+    "cardHeading": "डॉक्टर कार्ड",
+    "cardHeadingSub": "Doctor card — 15 seconds",
+    "cardGeneratedAt": "तैयार होने का समय",
+    "cardNotNamed": "(नाम नहीं बताया)",
+    "cardNotNamedSub": "(not named)",
+    "cardNewSession": "नया सेशन शुरू करें",
+    "cardNewSessionSub": "Start a new session",
+    "cardNothingKept": "यह सेशन खत्म होने के बाद कुछ भी सुरक्षित नहीं रहता।",
+    "cardNothingKeptSub": "Nothing from this session is kept after it ends.",
+    "cardMissedFact": "तीन मिनट की जांच में अक्सर यह छूट जाता है",
+    "cardMissedFactSub": "What a 3-minute consult usually misses",
+
+    "demoModeBadge": "डेमो मोड",
+    "demoModeBadgeSub": "No live model call — replaying a scripted response",
+
+    "noMic": "माइक उपलब्ध नहीं है। टाइप करें।",
+    "noMicSub": "Microphone unavailable — please type instead.",
+    "noVoiceData": "इस फोन में हिंदी आवाज़ नहीं है। टेक्स्ट दिखा रहे हैं।",
+    "noVoiceDataSub": "No Hindi voice installed on this device — showing text instead.",
+
+    "privacyNote": "यह सेशन कुछ भी सेव नहीं करता।",
+    "privacyNoteSub": "Nothing from this session is stored.",
+
+    "garbledNotice": "साफ़ सुनाई नहीं दिया।",
+    "garbledNoticeSub": "That wasn't clear.",
+
+    "dangerReaskNotice": "एक बार फिर साफ़-साफ़ बताएं।",
+    "dangerReaskNoticeSub": "Please say that once more, clearly.",
+    "micDeniedNotice": "माइक उपलब्ध नहीं है, टाइप करें।",
+    "micDeniedNoticeSub": "Microphone not available — please type.",
+    "confirmedToast": "ठीक है, दर्ज हो गया",
+    "confirmedToastSub": "Got it, recorded",
+    "newSessionConfirmTitle": "नया सेशन शुरू करें?",
+    "newSessionConfirmBody": "इस सेशन का डेटा हमेशा के लिए मिट जाएगा।",
+    "newSessionConfirmYes": "हां, नया शुरू करें",
+    "newSessionConfirmNo": "रद्द करें"
+  },
+
+  "fixedPrompts": [
+    { "id": "danger_question", "textKey": "dangerQuestionText", "audio": "/packs/hi/audio/danger_question.mp3" },
+    { "id": "q1", "textKey": "q1Text", "audio": "/packs/hi/audio/q1.mp3" },
+    { "id": "didnt_hear", "textKey": "didntHear", "audio": "/packs/hi/audio/didnt_hear.mp3" },
+    { "id": "emergency_line", "textKey": "emergencyBody", "audio": "/packs/hi/audio/emergency_line.mp3" }
+  ],
+
+  "demoScript": {
+    "takeA": {
+      "name": "Main flow (patient)",
+      "speaker": "patient",
+      "dangerAnswer": "नहीं",
+      "turns": [
+        "शुगर की गोलियां खत्म हो गईं, पैसे नहीं थे इसलिए दो हफ्तों से नहीं खरीदीं। बड़ी गोली ले रही हूं। एक हफ्ते से पैरों में जलन हो रही है।",
+        "नहीं, रोज़ नहीं"
+      ]
+    },
+    "takeB": {
+      "name": "Attendant + danger sign",
+      "speaker": "attendant",
+      "dangerAnswer": "माँ को सीने में दर्द है, सांस फूल रही है"
+    },
+    "takeC": {
+      "name": "Graceful failure",
+      "note": "speak away from mic, then fall through to typing"
+    }
+  }
+}

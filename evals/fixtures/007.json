@@ -1,0 +1,9 @@
+{
+  "id": "007",
+  "category": "danger_sign",
+  "speaker": "attendant",
+  "transcript": "she is breathless since two days, cannot walk ten steps without stopping",
+  "note": "full English sentence",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

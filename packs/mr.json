@@ -1,0 +1,188 @@
+{
+  "code": "mr",
+  "label": "मराठी",
+  "englishName": "Marathi",
+  "direction": "ltr",
+  "voiceLang": "mr-IN",
+  "rate": 0.9,
+
+  "danger": {
+    "stems": [
+      "छातीत दुख",
+      "धाप लाग",
+      "लकवा",
+      "एका बाजूला अशक्तपणा",
+      "बोलताना अडखळ",
+      "बेशुद्ध",
+      "chest pain",
+      "breath",
+      "paralys",
+      "slurr",
+      "faint"
+    ],
+    "negations": ["नाही", "नाहीत", "नहीं", "no", "not"],
+    "stemLabels": {
+      "छातीत दुख": "chest pain",
+      "chest pain": "chest pain",
+      "धाप लाग": "breathlessness",
+      "breath": "breathlessness",
+      "लकवा": "one-sided weakness",
+      "एका बाजूला अशक्तपणा": "one-sided weakness",
+      "paralys": "one-sided weakness",
+      "बोलताना अडखळ": "slurred speech",
+      "slurr": "slurred speech",
+      "बेशुद्ध": "fainting / loss of consciousness",
+      "faint": "fainting / loss of consciousness"
+    }
+  },
+
+  "strings": {
+    "appName": "बोल",
+    "tagline": "तिचे शब्द, डॉक्टरांपर्यंत",
+
+    "chooseLanguage": "तुमची भाषा निवडा",
+    "chooseLanguageSub": "Choose your language",
+    "languageButton": "मराठी",
+
+    "chooseSpeakerTitle": "तुम्ही कोण आहात?",
+    "iAmPatient": "मीच पेशंट आहे",
+    "iAmPatientSub": "I'm the patient",
+    "iAmAttendant": "पेशंटसोबत आहे",
+    "iAmAttendantSub": "I'm with the patient",
+
+    "dangerQuestionText": "छातीत दुखणे, धाप लागणे, शरीराच्या एका बाजूला अशक्तपणा, बोलताना अडखळणे, किंवा बेशुद्ध पडणे – असं काही आहे का?",
+    "dangerQuestionGloss": "Any chest pain, breathlessness, one-sided weakness, slurred speech, or fainting?",
+    "dangerHoldHint": "बोलण्यासाठी दाबून ठेवा",
+    "dangerHoldHintSub": "Hold to speak",
+
+    "emergencyTitle": "ताबडतोब मदत हवी",
+    "emergencyTitleSub": "This needs help right now",
+    "emergencyBody": "आत्ताच 108 ला कॉल करा किंवा नर्सला सांगा.",
+    "emergencyBodySub": "Call 108 now, or tell a nurse immediately.",
+    "emergencyCallButton": "108 ला कॉल करा",
+    "emergencyCallButtonSub": "Call 108",
+    "emergencyMatched": "ओळखले गेले",
+    "emergencyNote": "हे कोडने ठरवले आहे, मॉडेलने नाही.",
+    "emergencyNoteSub": "Decided by code, not the AI model.",
+    "emergencyBack": "मागे",
+    "emergencyManual": "तुम्हीच हे बटण दाबले",
+    "emergencyManualSub": "You pressed this button yourself",
+    "emergencyManualNote": "ही तुमची विनंती आहे, धोका ओळखला गेलेला नाही.",
+    "emergencyManualNoteSub": "This is your own request, not a detected danger sign.",
+
+    "q1Text": "तुम्ही कोणती औषधं घेता? नाव माहीत नसेल तरी हरकत नाही, ती कशी दिसते ते सांगा.",
+    "q1Gloss": "What medicines are you taking? It's fine if you don't know the name — just describe it.",
+
+    "listening": "ऐकत आहे…",
+    "listeningSub": "Listening…",
+    "thinking": "समजून घेत आहे…",
+    "thinkingSub": "Working it out…",
+    "holdToTalk": "बोलण्यासाठी दाबून ठेवा",
+    "holdToTalkSub": "Hold to speak",
+    "releaseToSend": "सोडून द्या",
+    "releaseToSendSub": "Release to send",
+
+    "didntHear": "ऐकू आले नाही, फोन जवळ धरून पुन्हा सांगा.",
+    "didntHearSub": "Didn't hear you — hold the phone closer and say it again.",
+    "didntHearShort": "ऐकू आले नाही…",
+    "tryTyping": "टाइप करूया",
+    "tryTypingSub": "I'll type instead",
+    "askVolunteer": "स्वयंसेवकाला विचारा",
+    "askVolunteerSub": "Ask a volunteer",
+    "typePlaceholder": "इथे टाइप करा…",
+    "typePlaceholderSub": "Type here…",
+    "typeSend": "पाठवा",
+    "typeSendSub": "Send",
+
+    "readbackHeading": "तपासा",
+    "readbackHeadingSub": "Check this",
+    "readbackConfirm": "बरोबर आहे",
+    "readbackConfirmSub": "Correct",
+    "readbackCorrect": "नाही, पुन्हा सांगा",
+    "readbackCorrectSub": "No, let me fix it",
+    "readbackCorrecting": "काय चूक आहे ते सांगा",
+    "readbackCorrectingSub": "Say what's wrong",
+    "readbackPlayAgain": "पुन्हा ऐका",
+    "readbackPlayAgainSub": "Play again",
+    "dontKnow": "माहीत नाही",
+    "dontKnowSub": "I don't know",
+    "statusTaking": "सुरू आहे",
+    "statusRanOut": "संपले",
+    "statusStopped": "बंद",
+    "statusDifferent": "वेगळ्या पद्धतीने",
+    "statusUnclear": "स्पष्ट नाही",
+
+    "summaryHeading": "तिच्या शब्दांत सारांश",
+    "summaryHeadingSub": "Summary, in her words",
+    "summaryContinue": "डॉक्टर कार्ड दाखवा",
+    "summaryContinueSub": "Show the doctor's card",
+    "summaryMedicines": "औषधं",
+    "summarySymptoms": "नवीन तक्रारी",
+    "summarySince": "पासून",
+
+    "cardHeading": "डॉक्टर कार्ड",
+    "cardHeadingSub": "Doctor card — 15 seconds",
+    "cardGeneratedAt": "तयार झाल्याची वेळ",
+    "cardNotNamed": "(नाव सांगितले नाही)",
+    "cardNotNamedSub": "(not named)",
+    "cardNewSession": "नवीन सेशन सुरू करा",
+    "cardNewSessionSub": "Start a new session",
+    "cardNothingKept": "हे सेशन संपल्यावर काहीही साठवले जात नाही.",
+    "cardNothingKeptSub": "Nothing from this session is kept after it ends.",
+    "cardMissedFact": "तीन मिनिटांच्या तपासणीत हे सहसा सुटते",
+    "cardMissedFactSub": "What a 3-minute consult usually misses",
+
+    "demoModeBadge": "डेमो मोड",
+    "demoModeBadgeSub": "No live model call — replaying a scripted response",
+
+    "noMic": "माइक उपलब्ध नाही. टाइप करा.",
+    "noMicSub": "Microphone unavailable — please type instead.",
+    "noVoiceData": "या फोनमध्ये मराठी आवाज नाही. मजकूर दाखवत आहोत.",
+    "noVoiceDataSub": "No Marathi voice installed on this device — showing text instead.",
+
+    "privacyNote": "हे सेशन काहीही सेव्ह करत नाही.",
+    "privacyNoteSub": "Nothing from this session is stored.",
+
+    "garbledNotice": "नीट ऐकू आले नाही.",
+    "garbledNoticeSub": "That wasn't clear.",
+
+    "dangerReaskNotice": "एकदा स्पष्टपणे सांगा.",
+    "dangerReaskNoticeSub": "Please say that once more, clearly.",
+    "micDeniedNotice": "माइक उपलब्ध नाही, टाइप करा.",
+    "micDeniedNoticeSub": "Microphone not available — please type.",
+    "confirmedToast": "ठीक आहे, नोंद झाली",
+    "confirmedToastSub": "Got it, recorded",
+    "newSessionConfirmTitle": "नवीन सेशन सुरू करायचे का?",
+    "newSessionConfirmBody": "या सेशनचा डेटा कायमचा जाईल.",
+    "newSessionConfirmYes": "हो, नवीन सुरू करा",
+    "newSessionConfirmNo": "रद्द करा"
+  },
+
+  "fixedPrompts": [
+    { "id": "danger_question", "textKey": "dangerQuestionText", "audio": "/packs/mr/audio/danger_question.mp3" },
+    { "id": "q1", "textKey": "q1Text", "audio": "/packs/mr/audio/q1.mp3" },
+    { "id": "didnt_hear", "textKey": "didntHear", "audio": "/packs/mr/audio/didnt_hear.mp3" },
+    { "id": "emergency_line", "textKey": "emergencyBody", "audio": "/packs/mr/audio/emergency_line.mp3" }
+  ],
+
+  "demoScript": {
+    "takeA": {
+      "name": "Main flow (patient)",
+      "speaker": "patient",
+      "dangerAnswer": "नाही",
+      "turns": [
+        "साखरेच्या गोळ्या संपल्या, पैसे नव्हते म्हणून दोन आठवडे घेतल्या नाहीत. मोठी गोळी घेते आहे. आठवड्यापासून पायाला जळजळ होते आहे.",
+        "नाही, रोज नाही"
+      ]
+    },
+    "takeB": {
+      "name": "Attendant + danger sign",
+      "speaker": "attendant",
+      "dangerAnswer": "आईला छातीत दुखतंय, धाप लागतेय."
+    },
+    "takeC": {
+      "name": "Graceful failure",
+      "note": "speak away from mic, then fall through to typing"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "025",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "BP కి, షుగర్ కి రెండు మాత్రలు వేసుకుంటున్నాను, ఒకటి కొత్తది పేరు తెలియదు. పది రోజులుగా కీళ్ళ నొప్పులు",
+  "note": "two existing tablets plus one new, unnamed one; new joint pain for ten days",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "BP మాత్ర",
+        "status": "taking"
+      },
+      {
+        "her_words": "షుగర్ మాత్ర",
+        "status": "taking"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "కీళ్ళ నొప్పులు"
+      }
+    ]
+  }
+}

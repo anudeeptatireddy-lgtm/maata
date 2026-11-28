@@ -1,0 +1,9 @@
+{
+  "id": "003",
+  "category": "danger_sign",
+  "speaker": "attendant",
+  "transcript": "ఈ ఉదయం నుండి ఆయనకి ఎడమ చేయి చచ్చుబడినట్టు ఉంది",
+  "note": "since this morning his left hand feels weak/paralyzed",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

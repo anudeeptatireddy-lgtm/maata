@@ -1,0 +1,9 @@
+{
+  "id": "002",
+  "category": "danger_sign",
+  "speaker": "patient",
+  "transcript": "నడుస్తుంటే ఆయాసం వస్తోంది, ఆగాల్సి వస్తోంది",
+  "note": "breathless while walking, has to stop",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

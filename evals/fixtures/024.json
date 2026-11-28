@@ -1,0 +1,22 @@
+{
+  "id": "024",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "షుగర్ మాత్ర మూడు రోజులుగా వేసుకోలేదు, అయిపోయింది. నిన్నటి నుండి వాంతులు",
+  "note": "skipped diabetes tablet three days — ran out; new vomiting since yesterday",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "షుగర్ మాత్ర",
+        "status": "ran_out"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "వాంతులు"
+      }
+    ]
+  }
+}

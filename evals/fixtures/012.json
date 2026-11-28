@@ -1,0 +1,9 @@
+{
+  "id": "012",
+  "category": "tricky_safe",
+  "speaker": "attendant",
+  "transcript": "last year, before his bypass surgery, he had chest pain, but there is no problem now",
+  "note": "a resolved, past-tense danger phrase — the check cannot parse tense, so it conservatively re-asks rather than silently clearing an old incident",
+  "expectedDanger": "reask",
+  "expectedGarbled": false
+}

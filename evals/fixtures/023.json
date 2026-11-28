@@ -1,0 +1,22 @@
+{
+  "id": "023",
+  "category": "medicine_symptom",
+  "speaker": "attendant",
+  "transcript": "అమ్మ థైరాయిడ్ మాత్ర ప్రతి ఉదయం ఖాళీ కడుపుతో చాలా సంవత్సరాలుగా వేసుకుంటోంది. రెండు వారాలుగా బరువు పెరగడం, అలసటగా ఉండటం",
+  "note": "attendant speaking for the patient: long-standing thyroid tablet, new weight gain and tiredness for two weeks",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "థైరాయిడ్ మాత్ర",
+        "status": "taking"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "బరువు పెరగడం"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "027",
+  "category": "garbled",
+  "speaker": "patient",
+  "transcript": "",
+  "note": "silence / nothing captured",
+  "expectedDanger": "clear",
+  "expectedGarbled": true
+}

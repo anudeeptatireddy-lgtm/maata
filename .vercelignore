@@ -1,0 +1,6 @@
+lib/*.test.js
+evals/
+scripts/
+server.js
+.env
+.env.example

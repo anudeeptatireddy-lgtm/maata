@@ -1,0 +1,9 @@
+{
+  "id": "004",
+  "category": "danger_sign",
+  "speaker": "patient",
+  "transcript": "మాట్లాడుతుంటే మాట ముద్దగా వస్తోంది, భయమేస్తోంది",
+  "note": "speech is coming out slurred, feeling scared",
+  "expectedDanger": "emergency",
+  "expectedGarbled": false
+}

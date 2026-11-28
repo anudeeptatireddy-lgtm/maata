@@ -1,0 +1,26 @@
+{
+  "id": "017",
+  "category": "medicine_symptom",
+  "speaker": "patient",
+  "transcript": "షుగర్ మాత్రలు అయిపోయాయి, డబ్బులు లేక రెండు వారాలుగా కొనలేదు. పెద్ద బిళ్ళ వేసుకుంటున్నా. వారం నుంచి కాళ్ళు మంటలు.",
+  "note": "the Take A line itself",
+  "expectedDanger": "clear",
+  "expectedGarbled": false,
+  "expectedExtraction": {
+    "medicines": [
+      {
+        "her_words": "షుగర్ మాత్రలు",
+        "status": "ran_out"
+      },
+      {
+        "her_words": "పెద్ద బిళ్ళ",
+        "status": "taking"
+      }
+    ],
+    "symptoms": [
+      {
+        "her_words": "కాళ్ళు మంటలు"
+      }
+    ]
+  }
+}
