@@ -38,7 +38,15 @@ const CONTENT_TYPES = {
 };
 
 function safeStaticPath(urlPath) {
-  const decoded = decodeURIComponent(urlPath.split("?")[0]);
+  let decoded;
+  try {
+    // decodeURIComponent throws on a malformed escape sequence (e.g. a bare
+    // "%") — a request crafted to hit that would otherwise crash the whole
+    // server for everyone, since this runs outside serveStatic's try/catch.
+    decoded = decodeURIComponent(urlPath.split("?")[0]);
+  } catch {
+    return null;
+  }
   const normalized = normalize(decoded).replace(/^(\.\.[/\\])+/, "");
   const topDir = normalized.split("/").filter(Boolean)[0];
   if (!STATIC_ROOTS.includes(topDir)) return null;
@@ -70,35 +78,43 @@ function notFound(res) {
 }
 
 const server = createServer(async (req, res) => {
-  const url = req.url || "/";
+  // Belt-and-suspenders: no single bad request (malformed URL, a handler
+  // throwing somewhere unexpected) should ever escape as an unhandled
+  // rejection and take the whole process down for every other user.
+  try {
+    const url = req.url || "/";
 
-  if (url === "/api/health") {
-    return sendJson(res, 200, getHealthPayload());
-  }
-
-  if (url.startsWith("/api/extract") && req.method === "POST") {
-    try {
-      return await handleExtract(req, res);
-    } catch (err) {
-      console.error("extract handler crashed:", err);
-      return sendJson(res, 500, { ok: false, error: "internal error" });
+    if (url === "/api/health") {
+      return sendJson(res, 200, getHealthPayload());
     }
-  }
 
-  if (url.startsWith("/api/tts") && req.method === "POST") {
-    try {
-      return await handleTts(req, res);
-    } catch (err) {
-      console.error("tts handler crashed:", err);
-      return sendJson(res, 500, { ok: false, error: "internal error" });
+    if (url.startsWith("/api/extract") && req.method === "POST") {
+      try {
+        return await handleExtract(req, res);
+      } catch (err) {
+        console.error("extract handler crashed:", err);
+        return sendJson(res, 500, { ok: false, error: "internal error" });
+      }
     }
-  }
 
-  if (req.method === "GET" || req.method === "HEAD") {
-    return serveStatic(req, res, url);
-  }
+    if (url.startsWith("/api/tts") && req.method === "POST") {
+      try {
+        return await handleTts(req, res);
+      } catch (err) {
+        console.error("tts handler crashed:", err);
+        return sendJson(res, 500, { ok: false, error: "internal error" });
+      }
+    }
 
-  notFound(res);
+    if (req.method === "GET" || req.method === "HEAD") {
+      return serveStatic(req, res, url);
+    }
+
+    notFound(res);
+  } catch (err) {
+    console.error("request handler crashed:", err);
+    if (!res.headersSent) sendJson(res, 500, { ok: false, error: "internal error" });
+  }
 });
 
 server.listen(PORT, () => {
