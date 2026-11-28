@@ -299,6 +299,41 @@ listen.
 A small "DEMO మోడ్" badge shows in the top bar whenever this is active, so
 nobody — judge or teammate — mistakes a canned response for a live one.
 
+## Deploying
+
+**Locally**: `npm start` — see Quickstart. **Hosted**: this repo deploys to
+Vercel as-is, via `api/*.js` (three thin serverless functions wrapping the
+same `lib/handlers.js` the local server uses — see "Architecture") plus the
+static `public/`, `lib/`, and `packs/` files. By default, a fresh Vercel
+deploy with no `OPENROUTER_API_KEY` set runs in DEMO_MODE automatically —
+the whole app works end to end with no secrets needed, same as locally. Add
+`OPENROUTER_API_KEY` in the Vercel project's own Environment Variables
+(never pasted into a prompt or committed) to go live, same as `.env`.
+
+**`vercel.json` is not zero-config, on purpose.** This app is deliberately
+unbundled — the browser imports `lib/state-machine.js`, `lib/danger.js`,
+and `packs/*.json` directly over HTTP, as plain ES modules, not through a
+build step. Vercel's zero-config static detection only serves a directory
+literally named `public/` (flattening it to the site root, e.g.
+`public/app.js` → `/app.js`) and otherwise only serves files it can trace as
+`api/*.js` dependencies — which strands exactly the files this app needs
+servable at their own top-level paths. `vercel.json` uses the legacy
+`builds`/`routes` form instead, explicitly declaring each static source
+(`public/**`, the two `lib/*.js` files the browser fetches directly,
+`packs/*.json`) and routing `/api/*` to its built function (note the
+`.js` suffix in the route `dest` — Vercel's Build Output API registers
+each `@vercel/node` function at its literal source path, extension
+included). This is the one piece of this project that genuinely needed
+real debugging against Vercel's actual build output (`vercel build` +
+inspecting `.vercel/output/`) rather than being guessable from the docs —
+documented here so it isn't re-discovered the hard way a second time.
+
+**MMS-TTS (`TTS_PROVIDER=mms`) cannot run on Vercel** — it spawns a local
+Python subprocess, which has no equivalent on stateless serverless
+functions. Simply never set `TTS_PROVIDER=mms` in the Vercel project's env
+vars (the default, `browser`, needs no server-side TTS at all); Bhashini
+(`TTS_PROVIDER=bhashini`) works fine there since it's a plain HTTPS call.
+
 ## Eval harness
 
 ```bash
