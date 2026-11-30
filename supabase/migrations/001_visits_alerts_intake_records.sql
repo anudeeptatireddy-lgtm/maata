@@ -98,7 +98,7 @@ create index if not exists alerts_token_idx on public.alerts (token);
 -- signed-proof-token pattern already used for POST /api/save-record
 -- (lib/save-token.js), moved to a server endpoint for visit-completion
 -- writes too; not done yet given the time this build had.
-create policy "anon insert" on public.alerts for insert to anon with check (true);
+create policy "anon insert (raised only, unacked)" on public.alerts for insert to anon with check (status = 'raised' and acked_at is null);
 create policy "anon select (realtime needs select to push rows)" on public.alerts for select to anon using (true);
 
 create policy "anon insert" on public.visits for insert to anon with check (true);
