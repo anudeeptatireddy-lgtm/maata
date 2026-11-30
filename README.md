@@ -242,11 +242,13 @@ entry (the one Vercel's single edge hop appends after whatever a client
 prepended, not the leftmost — the standard "N trusted hops -> N-th from
 the right" rule for exactly one trusted hop). The counter Map is capped
 and opportunistically swept so a flood of distinct keys can't grow it
-unbounded within one instance's lifetime — and when genuinely full, new
-keys fail *closed* (refused) rather than the map being cleared, since
-clearing it would itself be a bypass: flood enough distinct keys and
-every real counter resets at once, including whoever you were actually
-trying to rate-limit.
+unbounded within one instance's lifetime; when genuinely full, it evicts
+the single OLDEST entry (insertion order) rather than either of the two
+worse options — clearing the whole map resets every real counter at once
+(itself a bypass: flood enough keys and whoever you're targeting gets a
+fresh budget too), and refusing every new key while full is its own
+denial-of-service lever against every *other* legitimate caller. A single
+eviction keeps memory bounded with the smallest possible blast radius.
 
 **Doctor records view** (`public/doctor.html` + `public/doctor.js`, linked
 from the language screen): enter a shared passcode once, see every saved
