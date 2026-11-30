@@ -6,9 +6,17 @@
 // strings wired up with addEventListener after mount.
 
 import { createInitialState, reduce, MAX_QUESTIONS, MAX_CONSECUTIVE_FAILURES } from "../lib/state-machine.js";
-import { checkDangerSafe } from "../lib/danger.js";
+import { classify } from "../lib/keywords.js";
 import { recordingToWav } from "./audio-encode.js";
 import { ListeningOrb } from "./orb.js";
+import { getSupabase } from "./supabase-client.js";
+
+// PRD v2: the QR standee at her bench encodes the hospital zone and her
+// token in the URL (e.g. /?zone=OPD-B-bench4&token=A127), so every alert
+// this session raises carries where she physically is.
+const urlParams = new URLSearchParams(window.location.search);
+const visitZone = urlParams.get("zone") || null;
+const visitToken = urlParams.get("token") || null;
 
 // ---------------------------------------------------------------- boot state
 
@@ -42,6 +50,8 @@ let latestSaveToken = null; // proof of a real /api/extract call, forwarded to /
 const appEl = document.getElementById("screen-root"); // render() wipes only this — never #app itself
 const toastRoot = document.getElementById("toast-root");
 const emergencyBtn = document.getElementById("emergency-side-btn");
+const nurseCallBtn = document.getElementById("nurse-call-btn");
+const nurseStatusStrip = document.getElementById("nurse-status-strip");
 const faceWrap = document.getElementById("face-wrap");
 const face = new ListeningOrb(document.getElementById("face-canvas")); // persistent — never recreated, see index.html
 
@@ -50,8 +60,106 @@ async function boot() {
   // Wired exactly once, here — not inside render() — because the button
   // lives outside what render() wipes. A manual trigger works from
   // literally any screen, mid-recording included.
-  emergencyBtn.addEventListener("click", () => dispatch({ type: "MANUAL_EMERGENCY" }));
+  emergencyBtn.addEventListener("click", () => {
+    raiseAlert({ type: "danger", reasonText: "manual 108 button" });
+    dispatch({ type: "MANUAL_EMERGENCY" });
+  });
+  wireNurseCallButton();
+  upsertVisitOnScan();
   render();
+}
+
+// ---------------------------------------------------------------- PRD v2: nurse board wiring
+//
+// Realtime (visits/alerts) is entirely optional — every function below is a
+// no-op when it isn't configured (getSupabase() resolves null), same
+// pattern as every other optional provider in this app (Bhashini, MMS-TTS).
+
+/** Upserts this visit's `t_scan` the moment the page loads, if a token was
+ * in the URL — the nurse board's pre-triage panel reads this table. */
+async function upsertVisitOnScan() {
+  if (!visitToken) return;
+  const supabase = await getSupabase();
+  if (!supabase) return;
+  try {
+    await supabase.from("visits").upsert({ token: visitToken, zone: visitZone, t_scan: new Date().toISOString() }, { onConflict: "token" });
+  } catch (err) {
+    console.error("visits upsert failed (non-fatal):", err?.message ?? err);
+  }
+}
+
+/**
+ * @param {{type: 'danger'|'urgent'|'help', reasonText?: string}} opts
+ * @returns {Promise<string|null>} the new alert's id, or null if realtime
+ *   isn't configured / the insert failed — callers treat either the same
+ *   as "nothing to track", never as a reason to block the rest of the UI.
+ */
+async function raiseAlert({ type, reasonText }) {
+  const supabase = await getSupabase();
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("alerts")
+      .insert({ token: visitToken, zone: visitZone, type, reason_text: reasonText || null })
+      .select("id")
+      .single();
+    if (error) throw error;
+    return data.id;
+  } catch (err) {
+    console.error("alert insert failed (non-fatal):", err?.message ?? err);
+    return null;
+  }
+}
+
+/** Subscribes to this one alert's row so the status strip can flip from
+ * "sent" to "nurse is coming" the moment the nurse board acknowledges it —
+ * PRD rule: "acknowledging updates the patient's status strip within a
+ * second." */
+async function watchAlertAck(alertId) {
+  if (!alertId) return;
+  const supabase = await getSupabase();
+  if (!supabase) return;
+  supabase
+    .channel(`alert-${alertId}`)
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "alerts", filter: `id=eq.${alertId}` }, (payload) => {
+      if (payload.new.status === "acked") {
+        nurseStatusStrip.textContent = pack?.strings?.nurseAckedSub ?? "నర్స్ వస్తున్నారు";
+        nurseStatusStrip.classList.add("nurse-status-strip--acked");
+      }
+    })
+    .subscribe();
+}
+
+/** Hold 1s to send, per the PRD's voice-first rules — a quick tap does
+ * nothing, so it can't be triggered by accident the way the 108 button
+ * (a single, deliberately urgent tap) can be. */
+function wireNurseCallButton() {
+  let holdTimer = null;
+  let holding = false;
+
+  const start = () => {
+    if (holding) return;
+    holding = true;
+    nurseCallBtn.classList.add("nurse-call-btn--holding");
+    holdTimer = setTimeout(async () => {
+      const id = await raiseAlert({ type: "help" });
+      showToast(pack?.strings?.nurseCalledToastSub ?? "నర్స్‌కి తెలియజేసాం");
+      nurseStatusStrip.hidden = false;
+      nurseStatusStrip.classList.remove("nurse-status-strip--acked");
+      nurseStatusStrip.textContent = pack?.strings?.nurseSentSub ?? "పంపించాం";
+      watchAlertAck(id);
+    }, 1000);
+  };
+  const cancel = () => {
+    holding = false;
+    nurseCallBtn.classList.remove("nurse-call-btn--holding");
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  };
+
+  nurseCallBtn.addEventListener("pointerdown", start);
+  nurseCallBtn.addEventListener("pointerup", cancel);
+  nurseCallBtn.addEventListener("pointerleave", cancel);
+  nurseCallBtn.addEventListener("pointercancel", cancel);
 }
 
 boot();
@@ -96,6 +204,9 @@ function render() {
   // face undercuts the urgency of "call 108 now"); the language picker has
   // no pack loaded yet for the face to react in.
   faceWrap.hidden = appState.screen === "emergency" || appState.screen === "language";
+  // The nurse-call button has the same reachable-from-anywhere rule as the
+  // emergency one, same reasoning on both exceptions.
+  nurseCallBtn.hidden = appState.screen === "emergency" || appState.screen === "language";
   appEl.innerHTML = "";
   const screen = document.createElement("div");
   screen.className = "screen";
@@ -366,10 +477,38 @@ function handleCaptureResult(result, { phase }) {
     return;
   }
 
+  // PRD v2: the keyword module runs on every transcript, on every screen,
+  // before anything else — not just the dedicated danger-question screen.
+  // A spoken "నర్స్ కావాలి" mid-interview still raises an alert; an
+  // unprompted danger stem mid-interview still escalates, the same as if
+  // she'd said it in answer to the explicit danger question. (One
+  // architectural note, honestly: this runs on the TRANSCRIPT the model
+  // returns, not before the model call — transcription and extraction are
+  // one combined Gemini call in this app, so there is no earlier point
+  // where a transcript exists to check against. "Before anything else"
+  // here means before this result is allowed to move the interview
+  // forward, not before the network round trip.)
+  const classification = classify(data.transcript, pack.danger, { garbled: data.garbled });
+  if (classification.type === "nurse") {
+    raiseAlert({ type: "urgent", reasonText: data.transcript });
+    showToast(pack.strings.nurseCalledToastSub ?? "నర్స్‌కి తెలియజేసాం");
+  }
+
   if (phase === "danger") {
-    const dangerResult = checkDangerSafe(data.transcript, pack.danger, false);
+    const dangerResult = classification.danger;
     if (dangerResult.status === "reask") showToast(pack.strings.dangerReaskNotice);
+    if (dangerResult.status === "emergency") raiseAlert({ type: "danger", reasonText: dangerResult.matchedLabels.join(", ") });
     dispatch({ type: "DANGER_RESULT", result: dangerResult });
+    return;
+  }
+
+  // Any other phase: an unprompted danger stem still escalates immediately,
+  // exactly like the dedicated danger screen — the interview turn itself is
+  // discarded in favor of the emergency screen, same priority rule as
+  // keywords.js's own "danger wins" ordering.
+  if (classification.danger.status === "emergency") {
+    raiseAlert({ type: "danger", reasonText: classification.danger.matchedLabels.join(", ") });
+    dispatch({ type: "DANGER_RESULT", result: classification.danger });
     return;
   }
 

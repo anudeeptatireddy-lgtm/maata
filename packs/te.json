@@ -61,6 +61,15 @@
     "doctorLoginLink": "డాక్టర్ లాగిన్",
     "doctorLoginLinkSub": "Doctor login",
 
+    "nurseCallButton": "నర్స్‌ని పిలవండి",
+    "nurseCallButtonSub": "Call the nurse",
+    "nurseCalledToast": "నర్స్‌కి తెలియజేసాం",
+    "nurseCalledToastSub": "The nurse has been told",
+    "nurseSent": "పంపించాం",
+    "nurseSentSub": "Sent",
+    "nurseAcked": "నర్స్ వస్తున్నారు",
+    "nurseAckedSub": "Nurse is coming",
+
     "chooseSpeakerTitle": "మీరు ఎవరు?",
     "iAmPatient": "నేనే పేషెంట్‌ని",
     "iAmPatientSub": "I'm the patient",

@@ -56,7 +56,12 @@ function safeStaticPath(urlPath) {
 }
 
 async function serveStatic(req, res, urlPath) {
-  let p = urlPath === "/" ? "/public/index.html" : urlPath;
+  // PRD v2's QR standee links carry ?zone=...&token=... on the root path
+  // (e.g. /?zone=OPD-B-bench4&token=A127) — comparing the RAW url (query
+  // string included) against the literal "/" always missed those and
+  // 404'd, since req.url is never exactly "/" once there's a query string.
+  const pathOnly = urlPath.split("?")[0];
+  let p = pathOnly === "/" ? "/public/index.html" : urlPath;
   let filePath = safeStaticPath(p);
   if (!filePath) return notFound(res);
 
