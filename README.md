@@ -232,7 +232,13 @@ honest limit on all of this: `lib/rate-limit.js`'s counters live in one
 serverless instance's memory, not a shared store, so a determined,
 distributed attacker gets a separate budget per cold instance — real
 protection against that needs signed-in patients/devices, which is out of
-scope here and flagged rather than silently left as a gap.
+scope here and flagged rather than silently left as a gap. The per-IP key
+itself only trusts `x-real-ip` or the *rightmost* `x-forwarded-for` entry
+(the one Vercel's own edge appends, not whatever a client prepends —
+trusting the leftmost entry would let any client rotate the header for a
+fresh budget on every request), and the counter Map is capped and
+opportunistically swept so a flood of distinct keys can't grow it
+unbounded within one instance's lifetime.
 
 **Doctor records view** (`public/doctor.html` + `public/doctor.js`, linked
 from the language screen): enter a shared passcode once, see every saved
