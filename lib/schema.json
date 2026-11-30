@@ -30,9 +30,10 @@
             "since_her": { "type": "string" },
             "since_en": { "type": "string" },
             "reason_her": { "type": "string" },
-            "reason_en": { "type": "string" }
+            "reason_en": { "type": "string" },
+            "confidence": { "type": "string", "enum": ["high", "low"], "description": "'high' only when her_words, status, and since were all clearly, unambiguously spoken with no code-switch garble or guesswork on your part. 'low' for anything inferred, mumbled, or part-English/part-Telugu where a word could be mis-heard." }
           },
-          "required": ["her_words", "gloss_en", "status", "since_her", "since_en", "reason_her", "reason_en"],
+          "required": ["her_words", "gloss_en", "status", "since_her", "since_en", "reason_her", "reason_en", "confidence"],
           "additionalProperties": false
         }
       },
@@ -44,9 +45,10 @@
             "her_words": { "type": "string" },
             "gloss_en": { "type": "string" },
             "duration_her": { "type": "string" },
-            "duration_en": { "type": "string" }
+            "duration_en": { "type": "string" },
+            "confidence": { "type": "string", "enum": ["high", "low"], "description": "Same rule as medicines[].confidence." }
           },
-          "required": ["her_words", "gloss_en", "duration_her", "duration_en"],
+          "required": ["her_words", "gloss_en", "duration_her", "duration_en", "confidence"],
           "additionalProperties": false
         }
       },

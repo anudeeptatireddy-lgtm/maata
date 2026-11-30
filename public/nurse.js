@@ -15,6 +15,8 @@ import { getSupabase } from "./supabase-client.js";
 
 const ESCALATE_AFTER_MS = 120 * 1000;
 const PRIORITY = { danger: 0, urgent: 1, help: 2 };
+const PASSCODE_KEY = "maata_nurse_passcode";
+let passcode = sessionStorage.getItem(PASSCODE_KEY) || "";
 
 const alertListEl = document.getElementById("alert-list");
 const triageListEl = document.getElementById("triage-list");
@@ -86,14 +88,37 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/** Acknowledging goes through the server, never a direct anon-key update
+ * — `alerts` RLS denies anon UPDATE entirely on purpose, specifically so
+ * this can't be forged from the browser (a spoofed ack on a real danger
+ * alert would be a patient-safety issue, not just a data-integrity one). */
 async function ackAlert(id) {
-  const supabase = await getSupabase();
-  if (!supabase) return;
-  await supabase.from("alerts").update({ status: "acked", acked_at: new Date().toISOString() }).eq("id", id);
+  if (!passcode) { passcode = await promptForPasscode(); if (!passcode) return; }
+  const res = await fetch("/api/ack-alert", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-doctor-passcode": passcode },
+    body: JSON.stringify({ alertId: id }),
+  });
+  if (res.status === 401) {
+    passcode = "";
+    sessionStorage.removeItem(PASSCODE_KEY);
+    alert("Wrong nurse passcode — try again.");
+    return;
+  }
+  if (!res.ok) { alert("Could not acknowledge — try again."); return; }
+  sessionStorage.setItem(PASSCODE_KEY, passcode);
   // Optimistic — the realtime UPDATE event will also arrive and re-confirm
   // this, but the nurse shouldn't wait on round-trip latency to see it gone.
   const row = alerts.get(id);
   if (row) { row.status = "acked"; render(); }
+}
+
+function promptForPasscode() {
+  // A plain prompt() rather than a styled form — this is the one action
+  // on the board that's actually gated, and it should stay out of the way
+  // of the fast "see alert, tap acknowledge" loop. Asked once per tab
+  // session (sessionStorage), not on every single acknowledgment.
+  return Promise.resolve(window.prompt("Nurse passcode:") || "");
 }
 
 async function loadInitialAlerts(supabase) {

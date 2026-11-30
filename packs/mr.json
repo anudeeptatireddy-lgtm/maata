@@ -69,6 +69,8 @@
     "nurseSentSub": "Sent",
     "nurseAcked": "नर्स येत आहेत",
     "nurseAckedSub": "Nurse is coming",
+    "confirmAsk": "बरोबर आहे का?",
+    "confirmAskSub": "Right?",
 
     "chooseSpeakerTitle": "तुम्ही कोण आहात?",
     "iAmPatient": "मीच पेशंट आहे",

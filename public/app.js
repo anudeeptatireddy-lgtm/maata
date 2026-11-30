@@ -320,6 +320,62 @@ function stopProceduralTalk() {
   face.setState("idle");
 }
 
+let currentAudioEl = null; // whichever <audio> is currently playing, if any — see stopAllSpeech()
+
+/** PRD voice-first rule 6, "interruptible": pressing the talk button stops
+ * any speech output INSTANTLY and starts listening. Covers every playback
+ * path this app has — speechSynthesis, server-TTS audio, and recorded
+ * fixed-prompt audio — not just one of them. */
+function stopAllSpeech() {
+  try { speechSynthesis.cancel(); } catch { /* not available in every environment */ }
+  stopProceduralTalk();
+  if (currentAudioEl) {
+    currentAudioEl.pause();
+    currentAudioEl = null;
+  }
+  face.setState("idle");
+}
+
+// ---------------------------------------------------------------- earcons
+//
+// PRD voice-first rule 2: a rising chime when listening starts, a tick
+// when it stops, a soft repeating tone while thinking, a confirm chime —
+// short Web Audio oscillator tones, not audio files, so there is nothing
+// to record/ship/license for this and it works identically everywhere.
+let earconCtx = null;
+function earconTone(freqStart, freqEnd, durationMs, type = "sine") {
+  try {
+    earconCtx = earconCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = earconCtx.createOscillator();
+    const gain = earconCtx.createGain();
+    osc.type = type;
+    const now = earconCtx.currentTime;
+    osc.frequency.setValueAtTime(freqStart, now);
+    if (freqEnd !== freqStart) osc.frequency.linearRampToValueAtTime(freqEnd, now + durationMs / 1000);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs / 1000);
+    osc.connect(gain).connect(earconCtx.destination);
+    osc.start(now);
+    osc.stop(now + durationMs / 1000);
+  } catch {
+    // Earcons are a nice-to-have liveliness cue, never load-bearing for
+    // the actual intake flow — a browser blocking audio before any user
+    // gesture must never surface as a visible error.
+  }
+}
+const earconListenStart = () => earconTone(440, 880, 160); // rising chime
+const earconListenStop = () => earconTone(660, 660, 80); // short tick
+const earconConfirm = () => earconTone(520, 780, 200); // warm upward chime
+let thinkingEarconInterval = null;
+function startThinkingEarcon() {
+  stopThinkingEarcon();
+  earconTone(300, 300, 120, "sine");
+  thinkingEarconInterval = setInterval(() => earconTone(300, 300, 120, "sine"), 900);
+}
+function stopThinkingEarcon() {
+  if (thinkingEarconInterval) { clearInterval(thinkingEarconInterval); thinkingEarconInterval = null; }
+}
+
 async function speakText(text, { rate } = {}) {
   if (!("speechSynthesis" in window) || !text) return false;
   const voices = await getVoicesAsync();
@@ -381,6 +437,7 @@ async function speakViaServerTts(text) {
     const json = await res.json();
     if (!json.ok || !json.audioBase64) return false;
     const audio = new Audio(`data:${json.mimeType || "audio/wav"};base64,${json.audioBase64}`);
+    currentAudioEl = audio; // so stopAllSpeech() (PRD "interruptible" rule) can reach it
     // A REAL audio stream — the face's mouth follows actual playback
     // levels here, not the procedural pulse speechSynthesis needs.
     face.connectAudioElement(audio);
@@ -431,6 +488,7 @@ async function tryPlayAudioFile(src) {
   if (!(await audioFileExists(src))) return false;
   return new Promise((resolve) => {
     const audio = new Audio(src);
+    currentAudioEl = audio;
     face.connectAudioElement(audio);
     face.setState("speaking");
     const finish = () => face.setState("idle");
@@ -528,6 +586,7 @@ function handleCaptureResult(result, { phase }) {
     correctionUseTyping = false;
     correctionFailures = 0;
     dispatch({ type: "CORRECT_ITEM", patch });
+    earconConfirm();
     face.nod();
     showToast(pack.strings.confirmedToast);
     return;
@@ -575,6 +634,8 @@ function wireHoldToTalk(container, { phase, correctionTarget } = {}) {
   async function start(e) {
     e.preventDefault();
     if (recorder && recorder.state === "recording") return;
+    stopAllSpeech(); // PRD rule 6: holding the talk button interrupts any playing speech instantly
+    earconListenStart();
     if (!mediaStream) {
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -616,6 +677,7 @@ function wireHoldToTalk(container, { phase, correctionTarget } = {}) {
     const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
     recorder.stop();
     await stopped;
+    earconListenStop();
 
     if (duration < 400) {
       face.setState("idle");
@@ -626,12 +688,14 @@ function wireHoldToTalk(container, { phase, correctionTarget } = {}) {
     face.setState("thinking");
     zone.classList.add("state-thinking");
     setStatus(pack.strings.thinkingSub);
+    startThinkingEarcon();
 
     const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
     let encoded;
     try {
       encoded = await recordingToWav(blob);
     } catch {
+      stopThinkingEarcon();
       face.setState("idle");
       zone.classList.remove("state-thinking");
       setStatus("");
@@ -640,6 +704,7 @@ function wireHoldToTalk(container, { phase, correctionTarget } = {}) {
     }
 
     const result = await sendExtract({ phase, audioBase64: encoded.base64, audioFormat: "wav", correctionTarget });
+    stopThinkingEarcon();
     face.setState("idle");
     zone.classList.remove("state-thinking");
     setStatus("");
@@ -1003,6 +1068,17 @@ function renderReadback(el) {
 
   const badge = statusBadge(item.status);
   const metaLine = [item.kind === "medicine" ? (item.since_en || item.since_her) : (item.duration_en || item.duration_her)].filter(Boolean).join("");
+  // PRD voice-first rule 4, "confirm by confidence": high-confidence items
+  // auto-advance after a short window (a one-breath implicit confirmation)
+  // unless she stops it; low-confidence items wait for an explicit
+  // confirm/correct, same as every item did before this feature existed.
+  // HONEST SCOPE NOTE: the PRD's own wording is "unless she says 'కాదు'" —
+  // a real voice interrupt inside a 2s window isn't feasible with a
+  // cloud STT round trip in this build (the model call alone routinely
+  // takes longer than the window itself); the tap-to-cancel ✗ button
+  // below is the equivalent fallback PRD rule 10 explicitly allows
+  // ("Touch always works too"), not a silent downgrade.
+  const isHighConfidence = item.confidence === "high";
 
   block.innerHTML = `
     <div class="readback-progress">${appState.readbackIndex + 1} / ${appState.readbackQueue.length}</div>
@@ -1012,28 +1088,60 @@ function renderReadback(el) {
       <div class="item-card__gloss">${esc(item.gloss_en || "")}</div>
       ${item.kind === "medicine" ? `<span class="badge badge--${badge.cls}">${esc(packStr(badge.labelKey))}</span>` : ""}
       ${metaLine ? `<div class="item-card__meta">${esc(metaLine)}</div>` : ""}
+      ${!isHighConfidence ? `<div class="item-card__confirm-ask">${esc(packStr("confirmAsk"))}</div>` : ""}
     </div>
     <div class="readback-actions">
-      <button class="rb-btn rb-btn--confirm" data-action="confirm">✓ ${esc(packStr("readbackConfirm"))}</button>
+      <button class="rb-btn rb-btn--confirm" data-action="confirm">✓ ${esc(packStr("readbackConfirm"))}${isHighConfidence ? ` <span class="rb-btn__countdown" data-el="countdown"></span>` : ""}</button>
       <button class="rb-btn rb-btn--correct" data-action="correct">✗ ${esc(packStr("readbackCorrect"))}</button>
     </div>
   `;
   el.appendChild(block);
 
-  el.querySelector('[data-action="confirm"]').addEventListener("click", () => {
+  const confirmItem = () => {
+    clearAutoAdvance();
+    earconConfirm();
     face.nod();
     showToast(packStr("confirmedToast"));
     dispatch({ type: "CONFIRM_ITEM" });
-  });
+  };
+  el.querySelector('[data-action="confirm"]').addEventListener("click", confirmItem);
   el.querySelector('[data-action="correct"]').addEventListener("click", () => {
+    clearAutoAdvance();
     correctingActive = true;
     correctionFailures = 0;
     correctionUseTyping = false;
     render();
   });
 
+  if (isHighConfidence) {
+    const AUTO_ADVANCE_MS = 2000;
+    const countdownEl = el.querySelector('[data-el="countdown"]');
+    const startedAt = Date.now();
+    const tick = () => {
+      const remaining = Math.max(0, AUTO_ADVANCE_MS - (Date.now() - startedAt));
+      if (countdownEl) countdownEl.textContent = remaining > 0 ? Math.ceil(remaining / 1000) : "";
+      if (remaining <= 0) return;
+      autoAdvanceRaf = requestAnimationFrame(tick);
+    };
+    tick();
+    // Guards against a stray fire after navigating away (render() replaces
+    // the whole screen, but a pending timer from a PREVIOUS item must never
+    // confirm whatever item happens to be showing now).
+    const targetIdx = idx;
+    autoAdvanceTimer = setTimeout(() => {
+      if (appState.screen === "readback" && appState.readbackQueue[appState.readbackIndex] === targetIdx) confirmItem();
+    }, AUTO_ADVANCE_MS);
+  }
+
   const gloss = [item.her_words, item.gloss_en].filter(Boolean).join(". ");
   speak(gloss);
+}
+
+let autoAdvanceTimer = null;
+let autoAdvanceRaf = null;
+function clearAutoAdvance() {
+  if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
+  if (autoAdvanceRaf) { cancelAnimationFrame(autoAdvanceRaf); autoAdvanceRaf = null; }
 }
 
 function renderSummary(el) {
@@ -1072,12 +1180,23 @@ function renderSummary(el) {
   el.querySelector('[data-action="card"]').addEventListener("click", () => dispatch({ type: "GO_TO_CARD" }));
 }
 
+// PRD bottleneck #4: "cost barrier stays hidden" — a dedicated line, not
+// just the generic ran-out/stopped callout, so a doctor sees in 15 seconds
+// specifically WHY an item was stopped, when money was the reason. Checked
+// against reason_en/reason_her in all three languages' own words for money.
+const MONEY_KEYWORDS = /\b(money|cost|afford|expensive|cheap(er)?|paisa|paise|rupee)s?\b|డబ్బు|पैसे?|पैसा|पैशा/i;
+function isCostBarrier(item) {
+  return (item.status === "ran_out" || item.status === "stopped") && MONEY_KEYWORDS.test(`${item.reason_en || ""} ${item.reason_her || ""}`);
+}
+
 function renderCard(el) {
   topbar(el);
   saveRecordOnce();
+  writeVisitCompletion();
   const medicines = appState.items.filter((i) => i.kind === "medicine");
   const symptoms = appState.items.filter((i) => i.kind === "symptom");
   const missed = medicines.filter((m) => m.status === "ran_out" || m.status === "stopped");
+  const costBarrierItems = medicines.filter(isCostBarrier);
   const now = new Date();
   const timeStr = now.toLocaleString("en-IN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" });
 
@@ -1093,6 +1212,7 @@ function renderCard(el) {
       <div class="doctor-card__body">
         ${missed.length ? `<div class="dc-callout"><b>${esc(packStr("cardMissedFactSub"))}:</b> ${missed.map((m) => esc(`${m.gloss_en} — ${packStr(statusBadge(m.status).labelKey)}${m.reason_en ? `, ${m.reason_en}` : ""}`)).join("; ")}</div>` : ""}
         ${medicines.length ? `<div class="dc-group-label">Medicines</div>${medicines.map((m) => dcRow(`${m.gloss_en}${m.her_words && m.gloss_en.includes("not named") ? "" : ""}`, `${packStr(statusBadge(m.status).labelKey)}${m.since_en ? " · " + m.since_en : ""}`)).join("")}` : ""}
+        ${costBarrierItems.length ? `<div class="dc-callout dc-callout--cost">💰 <b>Cost barrier:</b> ${costBarrierItems.map((m) => esc(`${m.gloss_en} (${m.reason_en || m.reason_her})`)).join("; ")}</div>` : ""}
         ${symptoms.length ? `<div class="dc-group-label">New symptoms</div>${symptoms.map((s) => dcRow(s.gloss_en, s.duration_en || "")).join("")}` : ""}
         ${appState.unclear.length ? `<div class="dc-group-label">Unclear / not resolved</div>${appState.unclear.map((u) => `<div class="dc-item"><span class="dc-item__main">${esc(u)}</span></div>`).join("")}` : ""}
         ${appState.skipped.length ? `<div class="dc-group-label">Skipped</div>${appState.skipped.map((s) => `<div class="dc-item"><span class="dc-item__main">${esc(s)}</span></div>`).join("")}` : ""}
@@ -1121,6 +1241,7 @@ function resetSession() {
   correctionUseTyping = false;
   recordSaved = false;
   latestSaveToken = null;
+  visitCompletionWritten = false;
   dispatch({ type: "RESET" });
 }
 
@@ -1154,5 +1275,39 @@ async function saveRecordOnce() {
   } catch {
     // Best-effort — the doctor card itself already rendered from local
     // state regardless of whether this save succeeded.
+  }
+}
+
+let visitCompletionWritten = false; // separate guard from recordSaved — a different table, different readiness flag
+
+/** PRD Step 6: writes the doctor-card summary, first-try counts, and
+ * t_intake_done to this visit's row the moment the card renders — the
+ * nurse board's pre-triage panel and first-try-rate stat both read this.
+ * Uses the anon key directly (visits allows anon update, unlike alerts —
+ * see the Supabase migration) since this is the patient's own visit row,
+ * not another patient's or a safety-critical acknowledgment. */
+async function writeVisitCompletion() {
+  if (visitCompletionWritten || !visitToken) return;
+  visitCompletionWritten = true;
+  const supabase = await getSupabase();
+  if (!supabase) return;
+  const medicines = appState.items.filter((i) => i.kind === "medicine");
+  const symptoms = appState.items.filter((i) => i.kind === "symptom");
+  const scored = appState.items.filter((i) => typeof i.firstTry === "boolean");
+  try {
+    await supabase.from("visits").update({
+      t_intake_done: new Date().toISOString(),
+      first_try_items: scored.filter((i) => i.firstTry).length,
+      total_items: scored.length,
+      card: {
+        language: appState.language,
+        speaker: appState.speaker,
+        dangerStatus: appState.danger?.status ?? "clear",
+        medicines: medicines.map((m) => ({ gloss_en: m.gloss_en, status: m.status, since_en: m.since_en, costBarrier: isCostBarrier(m) })),
+        symptoms: symptoms.map((s) => ({ gloss_en: s.gloss_en, duration_en: s.duration_en })),
+      },
+    }).eq("token", visitToken);
+  } catch (err) {
+    console.error("visit completion write failed (non-fatal):", err?.message ?? err);
   }
 }
