@@ -243,12 +243,16 @@ prepended, not the leftmost — the standard "N trusted hops -> N-th from
 the right" rule for exactly one trusted hop). The counter Map is capped
 and opportunistically swept so a flood of distinct keys can't grow it
 unbounded within one instance's lifetime; when genuinely full, it evicts
-the single OLDEST entry (insertion order) rather than either of the two
-worse options — clearing the whole map resets every real counter at once
-(itself a bypass: flood enough keys and whoever you're targeting gets a
-fresh budget too), and refusing every new key while full is its own
-denial-of-service lever against every *other* legitimate caller. A single
-eviction keeps memory bounded with the smallest possible blast radius.
+the oldest entry that is **not currently at its own limit** — never an
+exhausted one, since evicting an attacker's own over-limit bucket would
+hand them a fresh budget just by flooding new keys to force it out. Of
+the three options here — clear the whole map (resets every real counter
+at once, including whoever you're targeting), refuse every new key while
+full (a denial-of-service lever against every *other* legitimate caller),
+or evict one bucket that still has headroom — only the last has no bypass
+and the smallest blast radius; if literally every tracked bucket is
+simultaneously exhausted (extreme, unlikely), that one new key is refused
+without touching anything else.
 
 **Doctor records view** (`public/doctor.html` + `public/doctor.js`, linked
 from the language screen): enter a shared passcode once, see every saved
