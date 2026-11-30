@@ -490,7 +490,12 @@ function handleCaptureResult(result, { phase }) {
   // forward, not before the network round trip.)
   const classification = classify(data.transcript, pack.danger, { garbled: data.garbled });
   if (classification.type === "nurse") {
-    raiseAlert({ type: "urgent", reasonText: data.transcript });
+    // Never the raw transcript here — alerts/visits are anon-readable by
+    // design (see the migration's own comment), and her exact spoken words
+    // have no business being publicly queryable from this table. A fixed,
+    // non-identifying category is all the nurse board actually needs to
+    // act on a nurse-request alert.
+    raiseAlert({ type: "urgent", reasonText: "spoken nurse request" });
     showToast(pack.strings.nurseCalledToastSub ?? "నర్స్‌కి తెలియజేసాం");
   }
 

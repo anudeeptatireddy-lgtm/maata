@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#F4F7FA" />
+  <title>Nurse board — Maata</title>
+  <meta name="description" content="Live alert board for the OPD nurse station." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23E07A2E'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #12263A;
+      --turmeric: #E8A317;
+      --cool-white: #F4F7FA;
+      --alert-red: #C62828;
+      --confirm-green: #2E7D32;
+      --card: #ffffff;
+      --border: #D7E0E8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cool-white);
+      color: var(--ink);
+      font-family: "Inter", "Noto Sans Telugu", sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--ink);
+      color: #fff;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 20px; margin: 0; }
+    .stats { display: flex; gap: 24px; font-size: 14px; }
+    .stats b { font-size: 20px; display: block; }
+    main { padding: 20px; display: grid; grid-template-columns: 1fr; gap: 24px; max-width: 1100px; margin: 0 auto; }
+    @media (min-width: 900px) { main { grid-template-columns: 2fr 1fr; } }
+    section h2 { font-size: 16px; margin: 0 0 12px; }
+    .alert-list { display: flex; flex-direction: column; gap: 10px; }
+    .alert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: background 200ms ease, border-color 200ms ease;
+    }
+    .alert-row[data-type="danger"] { border-color: var(--alert-red); }
+    .alert-row[data-escalated="true"] { background: #FDECEA; border-color: var(--alert-red); animation: pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(198,40,40,0.35); } 50% { box-shadow: 0 0 0 8px rgba(198,40,40,0); } }
+    .alert-row__main { display: flex; flex-direction: column; gap: 2px; }
+    .alert-row__token { font-weight: 800; font-size: 17px; }
+    .alert-row__meta { font-size: 13px; color: #4a5a68; }
+    .alert-row__badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .alert-row__badge--danger { background: var(--alert-red); }
+    .alert-row__badge--urgent { background: var(--turmeric); color: var(--ink); }
+    .alert-row__badge--help { background: #607D8B; }
+    .ack-btn {
+      border: none;
+      background: var(--confirm-green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 12px 20px;
+      min-height: 56px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .ack-btn:active { transform: scale(0.97); }
+    .empty-note { color: #4a5a68; font-size: 14px; padding: 12px 0; }
+    .triage-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .triage-row__flag { color: var(--alert-red); font-weight: 700; }
+    .not-configured { padding: 40px 24px; text-align: center; color: #4a5a68; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>మాట — Nurse Board</h1>
+    <div class="stats" id="stats">
+      <div>First-try rate <b id="stat-first-try">—</b></div>
+      <div>Median ack time <b id="stat-median-ack">—</b></div>
+    </div>
+  </header>
+  <main id="main">
+    <section>
+      <h2>Alerts</h2>
+      <div class="alert-list" id="alert-list"></div>
+    </section>
+    <section>
+      <h2>Pre-triage — today's tokens</h2>
+      <div id="triage-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/public/nurse.js"></script>
+</body>
+</html>
