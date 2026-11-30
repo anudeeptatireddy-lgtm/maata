@@ -36,6 +36,7 @@ let correctionUseTyping = false;
 let voicesReadyPromise = null;
 let packLoading = false;
 let talkInterval = null; // the procedural mouth-pulse driver while speechSynthesis has no audio stream to analyze
+let recordSaved = false; // guards against double-saving the same session to Supabase on a re-render
 
 const appEl = document.getElementById("screen-root"); // render() wipes only this — never #app itself
 const toastRoot = document.getElementById("toast-root");
@@ -101,6 +102,7 @@ function render() {
 
   switch (appState.screen) {
     case "language": renderLanguage(screen); break;
+    case "patientDetails": renderPatientDetails(screen); break;
     case "speaker": renderSpeaker(screen); break;
     case "danger": renderDanger(screen); break;
     case "emergency": renderEmergency(screen); break;
@@ -539,7 +541,8 @@ function renderLanguage(el) {
       ).join("")}
     </div>
     ${packLoading ? `<div class="status-row" style="justify-content:center;margin-top:18px;"><span class="status-dot"></span><span>Loading…</span></div>` : ""}
-    <div class="privacy-pill">Nothing from this session is stored.</div>
+    <div class="privacy-pill">Your details are saved for your doctor.</div>
+    <button class="link-btn" data-action="doctor-login" style="margin-top:8px;">Doctor login</button>
   `;
   el.querySelectorAll("[data-lang]").forEach((btn) =>
     btn.addEventListener("click", () => {
@@ -547,10 +550,68 @@ function renderLanguage(el) {
       if (lang) pickLanguage(lang);
     })
   );
+  el.querySelector('[data-action="doctor-login"]').addEventListener("click", () => {
+    window.location.href = "/public/doctor.html";
+  });
+}
+
+function renderPatientDetails(el) {
+  topbar(el, { back: () => { appState = { ...appState, screen: "language" }; render(); } });
+  const block = document.createElement("div");
+  block.innerHTML = `
+    <div class="prompt-block" style="margin-top:4px;">
+      <p class="prompt-text">${esc(packStr("patientDetailsHeadingSub"))}</p>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="pd-name">${esc(packStr("labelNameSub"))}</label>
+      <input class="text-field" id="pd-name" type="text" autocomplete="off" />
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="pd-age">${esc(packStr("labelAgeSub"))}</label>
+      <input class="text-field" id="pd-age" type="text" inputmode="numeric" autocomplete="off" />
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="pd-id">${esc(packStr("labelPatientIdSub"))}</label>
+      <input class="text-field" id="pd-id" type="text" autocomplete="off" />
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="pd-doctor">${esc(packStr("labelDoctorSub"))}</label>
+      <input class="text-field" id="pd-doctor" type="text" autocomplete="off" />
+    </div>
+    <div class="field-error" data-el="error" hidden>${esc(packStr("patientDetailsRequiredSub"))}</div>
+    <button class="btn-primary" data-action="continue">${esc(packStr("patientDetailsContinueSub"))}</button>
+  `;
+  el.appendChild(block);
+
+  // Restore whatever was already entered (e.g. navigating back from speaker).
+  if (appState.patientName) el.querySelector("#pd-name").value = appState.patientName;
+  if (appState.patientAge) el.querySelector("#pd-age").value = appState.patientAge;
+  if (appState.patientId) el.querySelector("#pd-id").value = appState.patientId;
+  if (appState.doctorToVisit) el.querySelector("#pd-doctor").value = appState.doctorToVisit;
+
+  el.querySelector('[data-action="continue"]').addEventListener("click", () => {
+    const name = el.querySelector("#pd-name").value.trim();
+    const errorEl = el.querySelector('[data-el="error"]');
+    if (!name) {
+      errorEl.hidden = false;
+      el.querySelector("#pd-name").focus();
+      return;
+    }
+    errorEl.hidden = true;
+    dispatch({
+      type: "SUBMIT_PATIENT_DETAILS",
+      details: {
+        patientName: name,
+        patientAge: el.querySelector("#pd-age").value.trim() || null,
+        patientId: el.querySelector("#pd-id").value.trim() || null,
+        doctorToVisit: el.querySelector("#pd-doctor").value.trim() || null,
+      },
+    });
+  });
 }
 
 function renderSpeaker(el) {
-  topbar(el, { back: () => { appState = { ...appState, screen: "language" }; render(); } });
+  topbar(el, { back: () => { appState = { ...appState, screen: "patientDetails" }; render(); } });
   const block = document.createElement("div");
   block.innerHTML = `
     <div class="prompt-block" style="margin-top:12px;">
@@ -864,6 +925,7 @@ function renderSummary(el) {
 
 function renderCard(el) {
   topbar(el);
+  saveRecordOnce();
   const medicines = appState.items.filter((i) => i.kind === "medicine");
   const symptoms = appState.items.filter((i) => i.kind === "symptom");
   const missed = medicines.filter((m) => m.status === "ran_out" || m.status === "stopped");
@@ -908,5 +970,38 @@ function resetSession() {
   correctingActive = false;
   correctionFailures = 0;
   correctionUseTyping = false;
+  recordSaved = false;
   dispatch({ type: "RESET" });
+}
+
+/** Saves the completed intake to Supabase exactly once per session, the
+ * moment the doctor card is shown. Silently skipped if storage isn't
+ * configured (health.storageReady) or if the save fails — a storage
+ * hiccup must never block her from seeing her own doctor card, which is
+ * the whole point of this screen. */
+async function saveRecordOnce() {
+  if (recordSaved || !health.storageReady) return;
+  recordSaved = true;
+  try {
+    await fetch("/api/save-record", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        patientName: appState.patientName,
+        patientAge: appState.patientAge,
+        patientId: appState.patientId,
+        doctorToVisit: appState.doctorToVisit,
+        language: appState.language,
+        speaker: appState.speaker,
+        dangerStatus: appState.danger?.status ?? "clear",
+        medicines: appState.items.filter((i) => i.kind === "medicine"),
+        symptoms: appState.items.filter((i) => i.kind === "symptom"),
+        skipped: appState.skipped,
+        unclear: appState.unclear,
+      }),
+    });
+  } catch {
+    // Best-effort — the doctor card itself already rendered from local
+    // state regardless of whether this save succeeded.
+  }
 }

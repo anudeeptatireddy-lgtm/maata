@@ -54,6 +54,8 @@ public/           the whole frontend — plain HTML/CSS/JS, no build step, no fr
                   live AnalyserNode audio (not a canned CSS pulse); see "The mascot" below
   assets/         the mascot's source image (see "The mascot" below for credit/license)
   audio-encode.js hand-rolled WAV encoder — transcodes whatever MediaRecorder gives us
+  doctor.html     the doctor-facing records list — a separate static page, passcode-gated
+  doctor.js       (see "Patient details & data storage" below)
 lib/              shared logic — imported by the frontend AND by server.js AND by the tests.
                   One implementation of each rule, never two.
   danger.js       the deterministic danger-sign check. No LLM anywhere near it.
@@ -63,7 +65,10 @@ lib/              shared logic — imported by the frontend AND by server.js AND
   gemini.js       the one Gemini API call: system prompt, request body, retry-once
   bhashini.js     optional free govt STT+TTS provider (see "Speech providers" below)
   mms-tts.js      optional local/offline TTS provider (see "Speech providers" below)
+  supabase.js     plain-fetch PostgREST client for intake_records (see "Patient details" below)
   demo-responses.js canned responses for DEMO_MODE (see below)
+  handlers.js     the actual /api/* request logic, shared by server.js and api/*.js
+  http-utils.js   sendJson/readJsonBody — the two helpers every handler needs
   *.test.js       node:test — `npm test`
 packs/
   te.json         every Telugu string, the danger lexicon, fixed-prompt text — one file,
@@ -71,12 +76,15 @@ packs/
   hi.json         the same, in Hindi. Mirrors te.json's keys exactly (checked by a
                   script-level key-parity assertion when these were built).
   mr.json         the same, in Marathi.
+api/              Vercel serverless functions — thin wrappers around lib/handlers.js,
+                  deployed alongside the local dev server (see "Deploying" below)
+  health.js, extract.js, tts.js, save-record.js, records.js
 evals/
   fixtures/*.json 31 hand-written transcripts across 4 categories (see Eval harness)
   run-eval.js     `npm run eval`
 scripts/
   gen-fixtures.js regenerates evals/fixtures/*.json from one data file
-server.js         zero-dependency Node http server: static files + POST /api/extract
+server.js         zero-dependency Node http server: static files + /api/* routes
 ```
 
 **Why zero dependencies.** `server.js` uses only `node:http`/`node:fs`.
@@ -168,6 +176,65 @@ Each language's own TTS voice is matched by `packs/<code>.json`'s
 `voiceLang` (`te-IN`/`hi-IN`/`mr-IN`), never hardcoded — a device missing
 that language's voice data shows that pack's own `noVoiceData` string
 rather than silently trying another language's voice.
+
+## Patient details & data storage (Supabase)
+
+Right after choosing a language, a `patientDetails` screen asks for her
+name, age, patient ID (if she has one), and which doctor she's here to
+see — a plain form (`public/app.js`'s `renderPatientDetails`), not a voice
+turn, since these need to be exact, not interpreted the way medicines and
+symptoms are. `lib/state-machine.js`'s `SUBMIT_PATIENT_DETAILS` event
+stores them and advances to the speaker screen; `language -> patientDetails
+-> speaker -> ...` is now the full flow.
+
+**What gets saved, and when.** The moment the doctor card renders
+(`renderCard` in `public/app.js`), the frontend POSTs once to
+`/api/save-record` with the patient details plus the full medicines/
+symptoms/skipped/unclear extraction — the same data already shown on the
+card, just persisted. This is deliberately a single save point, not
+progressive per-turn writes: a half-finished interview isn't a record worth
+a doctor's time yet. If storage isn't configured (`/api/health`'s
+`storageReady: false`), this call is skipped entirely — the card still
+renders from local state exactly as before, so a missing/misconfigured
+database can never block her from seeing her own doctor card.
+
+**The database.** A dedicated Supabase project (not reused from this
+account's other, unrelated projects, to keep patient health data isolated),
+one table: `intake_records` (`id`, `created_at`, `patient_name`,
+`patient_age`, `patient_id`, `doctor_to_visit`, `language`, `speaker`,
+`demo_mode`, `danger_status`, `transcript`, and `medicines`/`symptoms`/
+`skipped`/`unclear` as `jsonb`). Row Level Security is **enabled with no
+policies at all** — this is deliberate, not an oversight (Supabase's own
+security advisor flags it as informational, not an error): the anon/
+publishable key can do nothing against this table, and the browser never
+holds Supabase credentials or talks to Supabase directly. Every read and
+write goes through `lib/supabase.js` (plain `fetch()` against PostgREST,
+no `@supabase/supabase-js` package — same zero-dependency philosophy as
+the rest of this project), authenticated with the **service role key**,
+server-side only, which bypasses RLS entirely by design.
+
+**Doctor records view** (`public/doctor.html` + `public/doctor.js`, linked
+from the language screen): enter a shared passcode once, see every saved
+record, newest first. **This is not real authentication** — it's one
+secret known to everyone who should see the list, with no per-doctor
+identity and no audit trail of who viewed what; it exists only to stop a
+random visitor to this public URL from casually finding patient records
+with zero friction. `GET /api/records` (`lib/handlers.js`'s
+`handleListRecords`) fails closed: with no `DOCTOR_PASSCODE` configured at
+all, it refuses every request rather than serving the list to anyone who
+asks. Before any real clinical use, this needs real per-user auth —
+Supabase Auth would be the natural fit, since the database is already
+Supabase — with the RLS policy moved from "no policies, service_role only"
+to one keyed on the signed-in doctor's identity. See `public/doctor.js`'s
+own header comment for the same note in context.
+
+**Setup**: create a Supabase project, get `SUPABASE_URL` and the
+**service role key** (not the anon/publishable key) from its Settings ->
+API page, and set `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` /
+`DOCTOR_PASSCODE` in `.env` (local) or the Vercel project's Environment
+Variables (hosted) — see `.env.example`. Absent, the app behaves exactly
+as it did before this feature existed: the card still renders, nothing is
+sent anywhere, and the doctor records view refuses to serve anything.
 
 ## Emergency, reachable from anywhere
 
@@ -399,10 +466,20 @@ answers), 5 garbled.
 Built and verified (`npm test` + `npm run eval` + manual click-through, all
 green as of this writing):
 
-- Full state machine: language → speaker → danger → interview ↔ read-back →
-  summary → card, the emergency branch, the typing fallback (both
-  voluntary and after two mic failures), per-item correction, and the
-  persistent manual-emergency button from any screen.
+- Full state machine: language → patientDetails → speaker → danger →
+  interview ↔ read-back → summary → card, the emergency branch, the typing
+  fallback (both voluntary and after two mic failures), per-item
+  correction, and the persistent manual-emergency button from any screen.
+- `lib/supabase.js`'s request-building and response-parsing logic, verified
+  against a fake `fetch` (4 tests); the real Supabase project, table, and
+  RLS setup were created and confirmed clean by Supabase's own security
+  advisor, and the save/skip-if-unconfigured behavior was manually
+  verified in-browser locally — but no record has yet been saved against
+  the *live, hosted* deployment with real `SUPABASE_URL`/
+  `SUPABASE_SERVICE_ROLE_KEY`/`DOCTOR_PASSCODE` env vars configured there,
+  since none were set at the time this was built. Set those three in
+  Vercel and click through once (fill patient details → finish a session →
+  check `/public/doctor.html`) before relying on it for a demo.
 - The danger check, with two real bugs caught and fixed by its own test
   suite (see Architecture above).
 - `lib/bhashini.js`'s request-building and response-parsing logic, verified
@@ -450,11 +527,14 @@ Known gaps, honestly listed rather than silently shipped:
 
 ## Non-goals (deliberate cuts — see the PRD for the full reasoning)
 
-No diagnosis, no drug naming beyond what she said, no login or database
-(session state is one in-memory object, gone on reload), no EMR/ABHA
-integration, no offline/PWA, no multi-user dashboard. (The PRD's original
-Telugu-only cut has since been lifted — see [Languages](#languages) — but
-everything else in this list still stands.)
+No diagnosis, no drug naming beyond what she said, no EMR/ABHA integration,
+no offline/PWA, no multi-user dashboard. (The PRD's original Telugu-only
+cut has since been lifted — see [Languages](#languages) — and completed
+intakes are now persisted to Supabase with a passcode-gated doctor records
+view — see [Patient details & data storage](#patient-details--data-storage-supabase)
+— so "no login or database" no longer holds either; everything else in
+this list still stands. The doctor view's shared passcode is explicitly
+**not** real per-user login — see that section for what real auth would need.)
 
 ## Team split / build plan
 

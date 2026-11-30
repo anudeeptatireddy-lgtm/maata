@@ -438,6 +438,30 @@ button { font-family: inherit; }
 }
 .type-box:focus { outline: none; border-color: var(--marigold); }
 
+/* ---------- Patient details form ---------- */
+
+.field-group { margin-top: 16px; text-align: left; }
+.field-label {
+  display: block;
+  font-family: var(--font-te);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+.text-field {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--line);
+  padding: 14px 16px;
+  font-family: var(--font-te);
+  font-size: 18px;
+  background: var(--paper-raised);
+  box-sizing: border-box;
+}
+.text-field:focus { outline: none; border-color: var(--marigold); }
+.field-error { color: #b33; font-size: 14px; margin-top: 6px; font-family: var(--font-te); }
+
 .btn-primary {
   width: 100%;
   border: none;

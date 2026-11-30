@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#FBF7F1" />
+  <title>Doctor records — Maata</title>
+  <meta name="description" content="Doctor-facing list of saved intake records." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23E07A2E'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/public/styles.css" />
+  <style>
+    /* Page-specific additions only — everything else reuses styles.css */
+    .app-shell { max-width: 640px; }
+    .records-list { text-align: left; margin-top: 16px; }
+    .record-card {
+      border: 2px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: var(--paper-raised);
+    }
+    .record-card__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .record-card__name { font-weight: 700; font-size: 17px; }
+    .record-card__meta { font-size: 13px; color: var(--ink-soft); }
+    .record-card__row { font-size: 14px; margin-top: 6px; }
+    .record-card__danger { color: #b33; font-weight: 700; }
+    .doctor-note { font-size: 13px; color: var(--ink-soft); margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="screen-root" aria-live="polite"></div>
+  </div>
+  <div id="toast-root" class="toast-root" aria-live="assertive"></div>
+
+  <script type="module" src="/public/doctor.js"></script>
+</body>
+</html>

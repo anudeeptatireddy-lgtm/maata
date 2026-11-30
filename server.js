@@ -14,7 +14,7 @@ import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname } from "node:path";
 
-import { getHealthPayload, handleExtract, handleTts } from "./lib/handlers.js";
+import { getHealthPayload, handleExtract, handleTts, handleSaveRecord, handleListRecords } from "./lib/handlers.js";
 import { sendJson } from "./lib/http-utils.js";
 import { stopMmsTts } from "./lib/mms-tts.js";
 
@@ -102,6 +102,24 @@ const server = createServer(async (req, res) => {
         return await handleTts(req, res);
       } catch (err) {
         console.error("tts handler crashed:", err);
+        return sendJson(res, 500, { ok: false, error: "internal error" });
+      }
+    }
+
+    if (url.startsWith("/api/save-record") && req.method === "POST") {
+      try {
+        return await handleSaveRecord(req, res);
+      } catch (err) {
+        console.error("save-record handler crashed:", err);
+        return sendJson(res, 500, { ok: false, error: "internal error" });
+      }
+    }
+
+    if (url.startsWith("/api/records") && req.method === "GET") {
+      try {
+        return await handleListRecords(req, res);
+      } catch (err) {
+        console.error("records handler crashed:", err);
         return sendJson(res, 500, { ok: false, error: "internal error" });
       }
     }
