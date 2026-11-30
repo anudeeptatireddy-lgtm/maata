@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>మాట — Maata · Demo &amp; Deck</title>
+    <style>
+      :root {
+        --ground: #12263A;
+        --paper: #FBF8F2;
+        --turmeric: #E8A317;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--paper);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 48px 20px 80px;
+      }
+      h1 { font-size: 2.2rem; margin: 0 0 4px; }
+      p.tag { opacity: 0.75; margin: 0 0 32px; font-size: 1.05rem; }
+      video {
+        width: 100%;
+        max-width: 720px;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        background: #000;
+      }
+      .links {
+        display: flex;
+        gap: 16px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      a.btn {
+        display: inline-block;
+        padding: 14px 28px;
+        border-radius: 999px;
+        font-weight: 600;
+        text-decoration: none;
+        color: var(--ground);
+        background: var(--turmeric);
+      }
+      a.btn.secondary {
+        background: transparent;
+        color: var(--paper);
+        border: 2px solid rgba(251,248,242,0.4);
+      }
+      footer { margin-top: 48px; opacity: 0.6; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <h1>మాట — Maata</h1>
+    <p class="tag">Demo video and pitch deck — Hospital Edition</p>
+    <video src="demo.mp4" controls playsinline preload="metadata"></video>
+    <div class="links">
+      <a class="btn" href="demo.mp4" download>Download video</a>
+      <a class="btn secondary" href="https://claude.ai/artifact/YJJDNSgLyW3ETrf3rbJeEn" target="_blank" rel="noopener">Open pitch deck</a>
+      <a class="btn secondary" href="/" >Open the live app</a>
+    </div>
+    <footer>squad_18</footer>
+  </body>
+</html>
