@@ -252,7 +252,10 @@ full (a denial-of-service lever against every *other* legitimate caller),
 or evict one bucket that still has headroom — only the last has no bypass
 and the smallest blast radius; if literally every tracked bucket is
 simultaneously exhausted (extreme, unlikely), that one new key is refused
-without touching anything else.
+without touching anything else — a real fix for even that residual edge
+needs a shared store with real TTLs, same as the single-instance
+limitation two paragraphs up; accepted as a known, documented gap for a
+hackathon-scale deployment rather than chased further here.
 
 **Doctor records view** (`public/doctor.html` + `public/doctor.js`, linked
 from the language screen): enter a shared passcode once, see every saved
