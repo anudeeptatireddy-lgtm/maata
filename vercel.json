@@ -4,6 +4,7 @@
     { "src": "public/**", "use": "@vercel/static" },
     { "src": "lib/state-machine.js", "use": "@vercel/static" },
     { "src": "lib/danger.js", "use": "@vercel/static" },
+    { "src": "lib/keywords.js", "use": "@vercel/static" },
     { "src": "packs/*.json", "use": "@vercel/static" }
   ],
   "routes": [
