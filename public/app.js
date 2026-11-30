@@ -37,6 +37,7 @@ let voicesReadyPromise = null;
 let packLoading = false;
 let talkInterval = null; // the procedural mouth-pulse driver while speechSynthesis has no audio stream to analyze
 let recordSaved = false; // guards against double-saving the same session to Supabase on a re-render
+let latestSaveToken = null; // proof of a real /api/extract call, forwarded to /api/save-record
 
 const appEl = document.getElementById("screen-root"); // render() wipes only this — never #app itself
 const toastRoot = document.getElementById("toast-root");
@@ -344,7 +345,11 @@ async function sendExtract({ phase, audioBase64, audioFormat, typedText, correct
 
   try {
     const res = await fetch("/api/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    return await res.json();
+    const json = await res.json();
+    // Kept so saveRecordOnce() can prove a real extract round trip happened
+    // before /api/save-record will accept anything — see lib/save-token.js.
+    if (json.saveToken) latestSaveToken = json.saveToken;
+    return json;
   } catch (err) {
     return { ok: false, error: String(err?.message ?? err) };
   }
@@ -971,6 +976,7 @@ function resetSession() {
   correctionFailures = 0;
   correctionUseTyping = false;
   recordSaved = false;
+  latestSaveToken = null;
   dispatch({ type: "RESET" });
 }
 
@@ -980,13 +986,14 @@ function resetSession() {
  * hiccup must never block her from seeing her own doctor card, which is
  * the whole point of this screen. */
 async function saveRecordOnce() {
-  if (recordSaved || !health.storageReady) return;
+  if (recordSaved || !health.storageReady || !latestSaveToken) return;
   recordSaved = true;
   try {
     await fetch("/api/save-record", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        proofToken: latestSaveToken,
         patientName: appState.patientName,
         patientAge: appState.patientAge,
         patientId: appState.patientId,

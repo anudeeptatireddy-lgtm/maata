@@ -213,6 +213,27 @@ no `@supabase/supabase-js` package — same zero-dependency philosophy as
 the rest of this project), authenticated with the **service role key**,
 server-side only, which bypasses RLS entirely by design.
 
+**`/api/save-record` is not just RLS-protected, it needs real proof of a
+real session.** RLS keeps the anon key out, but the *endpoint itself* has
+no login — without more, anyone could POST fabricated patient records
+with zero relationship to a real intake. `/api/extract` now returns a
+short-lived, HMAC-signed `saveToken` (`lib/save-token.js`, keyed off
+`SUPABASE_SERVICE_ROLE_KEY`, no extra env var needed) on every real
+round trip; the frontend keeps the latest one and sends it back as
+`proofToken`, which `handleSaveRecord` verifies before accepting anything.
+**This is a real, meaningful floor, not full authentication** — it cannot
+verify the record's *content* is genuine, only that the caller completed
+at least one correctly-shaped, already size-capped `/api/extract` call
+first. `/api/save-record` is also rate-limited (10 saves / 10 min per IP,
+`lib/rate-limit.js`) and validates every field strictly — `language` and
+`danger_status` against their real enums, `medicines`/`symptoms`/
+`skipped`/`unclear` capped to 20 items each with checked shapes. The
+honest limit on all of this: `lib/rate-limit.js`'s counters live in one
+serverless instance's memory, not a shared store, so a determined,
+distributed attacker gets a separate budget per cold instance — real
+protection against that needs signed-in patients/devices, which is out of
+scope here and flagged rather than silently left as a gap.
+
 **Doctor records view** (`public/doctor.html` + `public/doctor.js`, linked
 from the language screen): enter a shared passcode once, see every saved
 record, newest first. **This is not real authentication** — it's one
@@ -221,8 +242,14 @@ identity and no audit trail of who viewed what; it exists only to stop a
 random visitor to this public URL from casually finding patient records
 with zero friction. `GET /api/records` (`lib/handlers.js`'s
 `handleListRecords`) fails closed: with no `DOCTOR_PASSCODE` configured at
-all, it refuses every request rather than serving the list to anyone who
-asks. Before any real clinical use, this needs real per-user auth —
+all, or one shorter than 8 characters, it refuses every request rather
+than serving the list to anyone who asks. The passcode comparison hashes
+both sides before a constant-time compare (`timingSafeEqual` on the raw
+strings alone would leak the correct length via an early return on
+mismatched buffer size), and every attempt — right or wrong — counts
+against a per-IP rate limit (8 / 5 min) before the passcode is even
+checked, so a brute-force loop burns its budget exactly as fast as a
+careful one. Before any real clinical use, this needs real per-user auth —
 Supabase Auth would be the natural fit, since the database is already
 Supabase — with the RLS policy moved from "no policies, service_role only"
 to one keyed on the signed-in doctor's identity. See `public/doctor.js`'s
