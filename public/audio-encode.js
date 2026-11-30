@@ -1,7 +1,7 @@
 // public/audio-encode.js
 //
-// MediaRecorder on Android Chrome records webm/opus by default; OpenRouter's
-// input_audio is documented as reliable with wav/mp3. Rather than gamble on
+// MediaRecorder on Android Chrome records webm/opus by default; Gemini's
+// inline audio input is documented as reliable with wav/mp3. Rather than gamble on
 // requesting a wav-compatible mimeType at record time (spotty browser
 // support), we always transcode in the browser: decode whatever the
 // recorder gave us with the Web Audio API, downmix to mono, and hand-encode

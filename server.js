@@ -125,7 +125,7 @@ server.listen(PORT, () => {
   console.log(`  STT: ${health.sttProvider === "bhashini" ? "Bhashini (free govt ASR)" : "Gemini (combined transcribe+extract)"}`);
   console.log(`  TTS: ${health.ttsProvider === "mms" ? "MMS-TTS (local Python, CC-BY-NC — see README)" : health.ttsProvider === "bhashini" ? "Bhashini (free govt TTS)" : "browser speechSynthesis"}`);
   if (health.demoMode && !process.env.DEMO_MODE) {
-    console.log(`  no OPENROUTER_API_KEY found — running in DEMO_MODE automatically. Copy .env.example to .env to go live.`);
+    console.log(`  no GEMINI_API_KEY found — running in DEMO_MODE automatically. Copy .env.example to .env to go live.`);
   }
 });
 

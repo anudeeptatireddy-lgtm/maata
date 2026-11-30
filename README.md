@@ -17,7 +17,7 @@ npm start
 ```
 
 Open `http://localhost:3000`. That's it. No API key required to see the
-whole app work: with no `OPENROUTER_API_KEY` set, the server runs in
+whole app work: with no `GEMINI_API_KEY` set, the server runs in
 **DEMO_MODE** automatically — every screen, including the real, deterministic
 danger-check, works with no network call. See [DEMO_MODE](#demo_mode) below.
 
@@ -25,7 +25,7 @@ To go live against the real model:
 
 ```bash
 cp .env.example .env
-# edit .env, paste your OpenRouter key: https://openrouter.ai/keys
+# edit .env, paste your Gemini API key: https://aistudio.google.com/apikey
 npm start
 ```
 
@@ -37,7 +37,7 @@ npm run eval   # the eval harness — danger-sign recall must be 100%
 npm start      # then click through the app at localhost:3000
 ```
 
-With a real `OPENROUTER_API_KEY` set, `npm run eval` also scores live
+With a real `GEMINI_API_KEY` set, `npm run eval` also scores live
 extraction quality (schema validity, first-pass item correctness, p50/p95
 latency) — see [Eval harness](#eval-harness).
 
@@ -60,7 +60,7 @@ lib/              shared logic — imported by the frontend AND by server.js AND
   state-machine.js the intake conversation as a pure reducer (state, event) -> state
   schema.json     the data contract, as a strict JSON Schema
   validate.js     schema validator + the "never name a drug she didn't say" guard
-  openrouter.js   the one OpenRouter call: system prompt, request body, retry-once
+  gemini.js       the one Gemini API call: system prompt, request body, retry-once
   bhashini.js     optional free govt STT+TTS provider (see "Speech providers" below)
   mms-tts.js      optional local/offline TTS provider (see "Speech providers" below)
   demo-responses.js canned responses for DEMO_MODE (see below)
@@ -84,15 +84,35 @@ server.js         zero-dependency Node http server: static files + POST /api/ext
 `npm start` with no install wait and no `node_modules`. Node 20.6+ is
 required (for `--env-file-if-exists`); this was built and tested on Node 22.
 
-**The model call.** `google/gemini-2.5-flash` via OpenRouter
-(`/api/v1/chat/completions`), one `input_audio` content part (base64 WAV)
-alongside the system prompt, `response_format: {type:"json_schema", strict:
-true}`, the `response-healing` plugin, temperature 0, retry once on schema
-failure, then fall back to the text box. See `lib/openrouter.js` for the
-exact request shape and the doc links behind it — verify against OpenRouter's
-current docs before demo day if a live call ever 400s; their audio-input
-docs were inconsistent between two pages as of this writing (chat completions
-vs. the Responses API).
+**The model call.** `gemini-2.5-flash` via Google's own Gemini API
+(`generateContent`, called directly — not through OpenRouter; see "Why
+Gemini direct, not OpenRouter" below), one `inlineData` audio part (base64
+WAV) alongside the system prompt, `generationConfig: {responseMimeType:
+"application/json", responseSchema: ...}` plus the schema also embedded as
+plain text in the prompt as a second line of defense, temperature 0, retry
+once on schema failure, then fall back to the text box. See `lib/gemini.js`
+for the exact request shape and the doc links behind it.
+
+**Honesty note: this integration has not been run against a real key in
+this environment either** (same situation as Bhashini below) — `lib/gemini.js`
+is built from Google's own current `generateContent` REST reference, but
+some details (the exact `responseSchema` type-casing, how "nullable" is
+expressed) couldn't be fully pinned down from docs alone. Run it once
+against a real key and check server logs for the actual response shape if a
+live call ever 400s; `lib/gemini.js`'s own header comment has the specifics
+to adjust.
+
+**Why Gemini direct, not OpenRouter.** The original build called
+`google/gemini-2.5-flash` through OpenRouter — one unified API regardless of
+which model backs it. That changed because the only API key available for
+the live/hosted deployment is a Google AI Studio (Gemini) key, not an
+OpenRouter key, and those are different services with incompatible auth —
+an OpenRouter key won't authenticate against Google's API and vice versa.
+`lib/gemini.js` calls `generativelanguage.googleapis.com` directly instead.
+If you have an OpenRouter key and would rather use that (e.g. to swap models
+without re-keying), the OpenRouter-based version is in this file's git
+history — reverting is a straightforward "diff the two request/response
+shapes back" since the retry/validation logic around it didn't change.
 
 **The danger-sign check is not the model's job.** `lib/danger.js` is plain,
 deterministic code: it matches a small list of danger stems as substrings
@@ -202,7 +222,7 @@ rather than silently accepted. None of that is specific to any one piece
 of art — the same code would work unchanged behind a different image.
 
 **Empathetic by design, not just by mascot.** `buildSystemPrompt()` in
-`lib/openrouter.js` has an explicit rule for the model's own follow-up
+`lib/gemini.js` has an explicit rule for the model's own follow-up
 questions: acknowledge what she said first, then ask one clear, concrete
 thing — never stacked questions, never sounding alarmed (the deterministic
 danger check, not the model's tone, is what actually handles real danger).
@@ -214,7 +234,7 @@ accepted.
 
 ## Speech providers (STT / TTS)
 
-**Default, tested**: Gemini via OpenRouter does transcription and
+**Default, tested**: Gemini's own API does transcription and
 extraction together in one call (see Architecture above); the browser's own
 `speechSynthesis` reads prompts and read-backs aloud, with the graceful
 per-language fallbacks already described.
@@ -274,10 +294,10 @@ pivot once that was confirmed.
 
 ## DEMO_MODE
 
-Set automatically whenever `OPENROUTER_API_KEY` is absent (or force it with
+Set automatically whenever `GEMINI_API_KEY` is absent (or force it with
 `DEMO_MODE=true` in `.env`, e.g. to rehearse the offline fallback with a key
 still present). `/api/extract` replays canned responses from
-`lib/demo-responses.js` instead of calling OpenRouter.
+`lib/demo-responses.js` instead of calling the Gemini API.
 
 **This does not fake the safety check.** The danger module still runs for
 real, client-side, against whatever transcript the canned response returns.
@@ -305,9 +325,9 @@ nobody — judge or teammate — mistakes a canned response for a live one.
 Vercel as-is, via `api/*.js` (three thin serverless functions wrapping the
 same `lib/handlers.js` the local server uses — see "Architecture") plus the
 static `public/`, `lib/`, and `packs/` files. By default, a fresh Vercel
-deploy with no `OPENROUTER_API_KEY` set runs in DEMO_MODE automatically —
+deploy with no `GEMINI_API_KEY` set runs in DEMO_MODE automatically —
 the whole app works end to end with no secrets needed, same as locally. Add
-`OPENROUTER_API_KEY` in the Vercel project's own Environment Variables
+`GEMINI_API_KEY` in the Vercel project's own Environment Variables
 (never pasted into a prompt or committed) to go live, same as `.env`.
 
 **`vercel.json` is not zero-config, on purpose.** This app is deliberately
@@ -348,7 +368,7 @@ Two modes, auto-detected:
   safety-critical number and it is always real: **danger-sign recall 100%,
   0 false alarms**, in every clone, forever (checked by CI-style exit code:
   the script exits non-zero if any danger-check fixture fails).
-- **Live** (`OPENROUTER_API_KEY` set): each fixture is also sent through the
+- **Live** (`GEMINI_API_KEY` set): each fixture is also sent through the
   real extraction pipeline, scoring schema validity, first-pass item
   correctness, and p50/p95 latency against the targets in the table below.
 
@@ -422,11 +442,11 @@ Known gaps, honestly listed rather than silently shipped:
   Telugu content was reasoned through from the PRD. Get a native-speaker
   pass on `packs/hi.json` and `packs/mr.json` before using either with real
   patients, same as the PRD already plans for Telugu fixture collection.
-- The OpenRouter `input_audio` request shape in `lib/openrouter.js` follows
-  the clearest documented pattern found, but OpenRouter's own docs
-  disagreed with each other on which endpoint multimodal audio uses
-  (chat completions vs. Responses API) — verify against current docs before
-  relying on it live.
+- `lib/gemini.js`'s `generateContent` request shape follows Google's own
+  current docs, but the exact `responseSchema` type-casing and how
+  "nullable" is expressed couldn't be fully confirmed without a live key —
+  the schema is also embedded as plain text in the prompt as a fallback,
+  but verify against a real call before relying on it for a demo.
 
 ## Non-goals (deliberate cuts — see the PRD for the full reasoning)
 

@@ -4,15 +4,15 @@
 // Two modes, auto-detected, both printing the same metrics table from the
 // PRD's "Eval harness" section:
 //
-//   OFFLINE (no OPENROUTER_API_KEY): every fixture's deterministic danger
+//   OFFLINE (no GEMINI_API_KEY): every fixture's deterministic danger
 //   check runs for real, with no network. That's the safety-critical number
 //   (danger-sign recall) and it is always real, in every mode, for every
 //   clone. Extraction-quality metrics (schema validity, first-pass item
 //   correctness, latency) are reported as "not applicable" rather than
 //   faked, because there is no model call to measure.
 //
-//   LIVE (OPENROUTER_API_KEY set): each fixture is also sent through the
-//   real extraction pipeline (lib/openrouter.js) — as real recorded audio
+//   LIVE (GEMINI_API_KEY set): each fixture is also sent through the
+//   real extraction pipeline (lib/gemini.js) — as real recorded audio
 //   if a matching NNN.wav/.mp3 sits next to NNN.json, otherwise as the
 //   fixture's transcript text (documented limitation: these fixtures ship
 //   as hand-written transcripts, not recordings from real speakers yet —
@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { checkDangerSafe } from "../lib/danger.js";
 import { validateExtraction } from "../lib/validate.js";
-import { buildMessages, callExtract } from "../lib/openrouter.js";
+import { buildMessages, callExtract } from "../lib/gemini.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -33,8 +33,8 @@ const FIXTURES_DIR = join(__dirname, "fixtures");
 const pack = JSON.parse(readFileSync(join(ROOT, "packs/te.json"), "utf8"));
 const schema = JSON.parse(readFileSync(join(ROOT, "lib/schema.json"), "utf8"));
 
-const apiKey = process.env.OPENROUTER_API_KEY;
-const model = process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash";
+const apiKey = process.env.GEMINI_API_KEY;
+const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const liveMode = Boolean(apiKey);
 
 function loadFixtures() {
@@ -68,7 +68,7 @@ function scoreItems(expectedList, actualList, { withStatus } = {}) {
 async function main() {
   const fixtures = loadFixtures();
   console.log(`Loaded ${fixtures.length} fixtures from evals/fixtures/`);
-  console.log(`Mode: ${liveMode ? `LIVE (model: ${model})` : "OFFLINE (no OPENROUTER_API_KEY — danger-check only, schema/latency reported as n/a)"}`);
+  console.log(`Mode: ${liveMode ? `LIVE (model: ${model})` : "OFFLINE (no GEMINI_API_KEY — danger-check only, schema/latency reported as n/a)"}`);
   console.log("");
 
   const dangerResults = [];
@@ -125,8 +125,8 @@ async function main() {
   // ---- Live extraction table (only meaningful with a key) ------------------
   console.log("=== Extraction quality (live model) ===");
   if (!liveMode) {
-    console.log("n/a — no OPENROUTER_API_KEY set. This is expected for a clone-and-run judge; DEMO_MODE covers the UI flow separately.");
-    console.log("Set OPENROUTER_API_KEY in .env and re-run `npm run eval` to score real extraction quality.");
+    console.log("n/a — no GEMINI_API_KEY set. This is expected for a clone-and-run judge; DEMO_MODE covers the UI flow separately.");
+    console.log("Set GEMINI_API_KEY in .env and re-run `npm run eval` to score real extraction quality.");
   } else {
     const okResults = liveResults.filter((r) => r.ok);
     const schemaValidity = liveResults.length ? okResults.length / liveResults.length : null;
