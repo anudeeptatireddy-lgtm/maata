@@ -233,12 +233,20 @@ serverless instance's memory, not a shared store, so a determined,
 distributed attacker gets a separate budget per cold instance — real
 protection against that needs signed-in patients/devices, which is out of
 scope here and flagged rather than silently left as a gap. The per-IP key
-itself only trusts `x-real-ip` or the *rightmost* `x-forwarded-for` entry
-(the one Vercel's own edge appends, not whatever a client prepends —
-trusting the leftmost entry would let any client rotate the header for a
-fresh budget on every request), and the counter Map is capped and
-opportunistically swept so a flood of distinct keys can't grow it
-unbounded within one instance's lifetime.
+only trusts `x-real-ip`/`x-forwarded-for` at all when `process.env.VERCEL`
+is set — Vercel's own edge sets that automatically, so a raw `node
+server.js` with no proxy in front of it always uses the real socket
+address instead, since a client talking to it directly could set either
+header to anything. When trusted, it's the *rightmost* `x-forwarded-for`
+entry (the one Vercel's single edge hop appends after whatever a client
+prepended, not the leftmost — the standard "N trusted hops -> N-th from
+the right" rule for exactly one trusted hop). The counter Map is capped
+and opportunistically swept so a flood of distinct keys can't grow it
+unbounded within one instance's lifetime — and when genuinely full, new
+keys fail *closed* (refused) rather than the map being cleared, since
+clearing it would itself be a bypass: flood enough distinct keys and
+every real counter resets at once, including whoever you were actually
+trying to rate-limit.
 
 **Doctor records view** (`public/doctor.html` + `public/doctor.js`, linked
 from the language screen): enter a shared passcode once, see every saved
